@@ -1,4 +1,5 @@
 import { api } from '../../lib/api';
+import type { ItemType } from '../../lib/paths';
 import type { TagRef } from '../tags/api';
 
 export type SearchHit = {
@@ -6,7 +7,7 @@ export type SearchHit = {
   nodeId: string;
   nodeTitle: string;
   nodeArchived: boolean;
-  type: 'note' | 'flashcard_deck';
+  type: ItemType;
   title: string;
   snippet: string;
   updatedAt: string;

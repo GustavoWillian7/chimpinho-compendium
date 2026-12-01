@@ -130,3 +130,89 @@ describe('TopicPage — ações nas notas', () => {
     confirm.mockRestore();
   });
 });
+
+describe('TopicPage — checklists e links', () => {
+  function setupWith(items: NoteSummary[]) {
+    const writes: Call[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const method = init?.method ?? 'GET';
+        if (method === 'GET') {
+          if (url === '/api/v1/nodes') return new Response(JSON.stringify(tree));
+          return new Response(JSON.stringify(items));
+        }
+        const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+        writes.push({ method, url, body });
+        return new Response(JSON.stringify({ ...summary('n', 'x'), ...body }), { status: 201 });
+      }),
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={['/topics/t1']}>
+          <Routes>
+            <Route path="/topics/:nodeId" element={<TopicPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    return writes;
+  }
+
+  it('mostra o progresso da checklist e abre o link direto da lista', async () => {
+    setupWith([
+      { ...summary('c', 'Deploy'), type: 'checklist', progress: { done: 2, total: 5 } },
+      { ...summary('l', 'FSRS'), type: 'link', url: 'https://www.github.com/fsrs' },
+    ]);
+    expect(await screen.findByLabelText('checklist: 2 de 5')).toHaveTextContent('2/5');
+    expect(screen.getByRole('link', { name: /Deploy/ })).toHaveAttribute('href', '/checklists/c');
+    expect(screen.getByRole('link', { name: /FSRS/ })).toHaveAttribute('href', '/links/l');
+    const open = screen.getByRole('link', { name: 'Abrir github.com' });
+    expect(open).toHaveAttribute('href', 'https://www.github.com/fsrs');
+    expect(open).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('cria link pelo formulário, usando o domínio quando não há título', async () => {
+    const writes = setupWith([]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo link' }));
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Endereço (URL)' }),
+      'docs.rs/ts-fsrs',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar link' }));
+
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toEqual({
+      method: 'POST',
+      url: '/api/v1/nodes/t1/items',
+      body: {
+        type: 'link',
+        title: 'docs.rs',
+        content: { type: 'link', url: 'https://docs.rs/ts-fsrs' },
+      },
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Salvar link' })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('recusa URL inválida no formulário', async () => {
+    const writes = setupWith([]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo link' }));
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Endereço (URL)' }),
+      'javascript:alert(1)',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar link' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Endereço inválido');
+    expect(writes).toHaveLength(0);
+  });
+
+  it('cria checklist com o tipo certo', async () => {
+    const writes = setupWith([]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Nova checklist' }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]?.body).toEqual({ type: 'checklist', title: 'Nova checklist' });
+  });
+});

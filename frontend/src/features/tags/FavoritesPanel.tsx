@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { itemPath } from '../../lib/paths';
+import { itemKind, itemPath } from '../../lib/paths';
 import { t } from '../../lib/strings';
 import { useFavorites } from './useTags';
 
@@ -20,7 +20,7 @@ export function FavoritesPanel() {
       key: i.id,
       to: itemPath(i),
       title: i.title,
-      kind: i.type === 'flashcard_deck' ? t.decks.deck : t.tags.note,
+      kind: itemKind(i.type),
     })),
   ];
 

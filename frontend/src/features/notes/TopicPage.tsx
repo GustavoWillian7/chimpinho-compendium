@@ -2,11 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { ApiError } from '../../lib/api';
-import { itemPath } from '../../lib/paths';
+import { inputClass } from '../../components/TitleEditor';
+import { itemPath, type ItemType } from '../../lib/paths';
 import { t } from '../../lib/strings';
+import { hostname, normalizeUrl, safeHref } from '../../lib/url';
 import { useTree } from '../tree/useTree';
 import type { TopicNode } from '../tree/api';
-import type { MoveNote, NoteSummary } from './api';
+import type { MoveNote, NewItem, NoteSummary } from './api';
 import { useNoteMutations, useNotes } from './useNotes';
 import { FavoriteButton } from '../tags/FavoriteButton';
 import { TagChips } from '../tags/TagChips';
@@ -28,6 +30,84 @@ function flatten(nodes: TopicNode[], depth = 0): { node: TopicNode; depth: numbe
 }
 
 const iconButton = 'min-h-11 min-w-11 text-gray hover:text-yellow disabled:opacity-30';
+const badge =
+  'shrink-0 rounded-panel border border-yellow/60 px-1.5 text-xs font-normal text-yellow uppercase';
+
+/** URL + título opcional (sem título, usa o domínio). Fica no tópico ao salvar. */
+function NewLinkForm({
+  busy,
+  onSubmit,
+  onCancel,
+}: {
+  busy: boolean;
+  onSubmit: (item: NewItem) => Promise<unknown>;
+  onCancel: () => void;
+}) {
+  const [url, setUrl] = useState('');
+  const [title, setTitle] = useState('');
+  const [invalid, setInvalid] = useState(false);
+
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    const href = safeHref(normalizeUrl(url));
+    if (!href) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    onSubmit({
+      type: 'link',
+      title: title.trim() || hostname(href),
+      content: { type: 'link', url: href },
+    }).catch(() => setInvalid(true));
+  };
+
+  return (
+    <form
+      onSubmit={submit}
+      className="flex flex-col gap-3 rounded-panel border border-gray/30 bg-panel p-3"
+    >
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray">{t.links.url}</span>
+        <input
+          autoFocus
+          type="text"
+          inputMode="url"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="https://"
+          value={url}
+          maxLength={2048}
+          onChange={(e) => setUrl(e.target.value)}
+          className={inputClass}
+        />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray">{t.links.title}</span>
+        <input
+          value={title}
+          maxLength={255}
+          onChange={(e) => setTitle(e.target.value)}
+          className={inputClass}
+        />
+      </label>
+      {invalid && (
+        <p role="alert" className="text-yellow">
+          {t.links.invalidUrl}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={!url.trim() || busy}>
+          {t.links.create}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          {t.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 function MoveForm({
   topics,
@@ -102,12 +182,30 @@ function NoteRow({
             </span>
           )}
           <span className="truncate">{note.title}</span>
-          {note.type === 'flashcard_deck' && (
-            <span className="shrink-0 rounded-panel border border-yellow/60 px-1.5 text-xs font-normal text-yellow uppercase">
-              {t.decks.deck}
+          {note.type === 'flashcard_deck' && <span className={badge}>{t.decks.deck}</span>}
+          {note.type === 'checklist' && note.progress && (
+            <span
+              className={badge}
+              aria-label={`${t.checklists.kind}: ${t.checklists.progress(note.progress.done, note.progress.total)}`}
+            >
+              ☑ {note.progress.done}/{note.progress.total}
             </span>
           )}
+          {note.type === 'link' && note.url && (
+            <span className="truncate text-sm font-normal text-gray">{hostname(note.url)}</span>
+          )}
         </Link>
+        {note.type === 'link' && safeHref(note.url) && (
+          <a
+            href={safeHref(note.url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.links.openIn(hostname(note.url ?? ''))}
+            className="flex min-h-11 min-w-11 items-center justify-center text-gray hover:text-yellow"
+          >
+            ↗
+          </a>
+        )}
         <button
           type="button"
           aria-label={`${t.notes.moveUp}: ${note.title}`}
@@ -176,11 +274,17 @@ export function TopicPage() {
   const m = useNoteMutations(nodeId);
   const nodeFavorite = useNodeFavorite(nodeId);
   const [error, setError] = useState<string | null>(null);
+  const [addingLink, setAddingLink] = useState(false);
   const node = tree.data ? findNode(tree.data, nodeId) : undefined;
 
-  const create = (type: 'note' | 'flashcard_deck') =>
+  const untitled: Record<Exclude<ItemType, 'link'>, string> = {
+    note: t.notes.untitled,
+    flashcard_deck: t.decks.untitled,
+    checklist: t.checklists.untitled,
+  };
+  const create = (type: Exclude<ItemType, 'link'>) =>
     m.create.mutate(
-      { title: type === 'note' ? t.notes.untitled : t.decks.untitled, type },
+      { title: untitled[type], type },
       { onSuccess: (item) => navigate(itemPath(item)) },
     );
 
@@ -227,11 +331,28 @@ export function TopicPage() {
           >
             {t.decks.newDeck}
           </Button>
+          <Button variant="ghost" onClick={() => create('checklist')} disabled={m.create.isPending}>
+            {t.checklists.newChecklist}
+          </Button>
+          <Button
+            variant="ghost"
+            aria-expanded={addingLink}
+            onClick={() => setAddingLink(!addingLink)}
+          >
+            {t.links.newLink}
+          </Button>
           <Button onClick={() => create('note')} disabled={m.create.isPending}>
             {t.notes.newNote}
           </Button>
         </div>
       </div>
+      {addingLink && (
+        <NewLinkForm
+          busy={m.create.isPending}
+          onCancel={() => setAddingLink(false)}
+          onSubmit={(item) => m.create.mutateAsync(item).then(() => setAddingLink(false))}
+        />
+      )}
       {notes.isPending && <p className="text-gray">{t.loading}</p>}
       {(notes.isError || error || m.remove.isError) && (
         <p role="alert" className="text-yellow">

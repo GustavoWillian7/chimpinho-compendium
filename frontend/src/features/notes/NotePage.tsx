@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { itemPath } from '../../lib/paths';
 import { t } from '../../lib/strings';
 import { updateNote, type Note } from './api';
 import { clearDraft, loadDraft, saveDraft } from './drafts';
@@ -225,7 +226,6 @@ export function NotePage() {
   const note = useNote(id);
   if (note.isPending) return <p className="text-gray">{t.loading}</p>;
   if (note.isError) return <p className="text-gray">{t.notes.notFound}</p>;
-  if (note.data.type === 'flashcard_deck')
-    return <Navigate to={`/decks/${note.data.id}`} replace />;
+  if (note.data.type !== 'note') return <Navigate to={itemPath(note.data)} replace />;
   return <NoteEditor key={note.data.id} note={note.data} />;
 }

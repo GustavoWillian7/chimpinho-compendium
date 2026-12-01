@@ -14,6 +14,7 @@ function useRefreshItem() {
     Promise.all([
       qc.invalidateQueries({ queryKey: ['items', 'node'] }),
       qc.invalidateQueries({ queryKey: ['deck', itemId] }),
+      qc.invalidateQueries({ queryKey: ['itemPage', itemId] }),
       qc.invalidateQueries({ queryKey: ['search'] }),
       qc.invalidateQueries({ queryKey: tagsKey }),
       qc.invalidateQueries({ queryKey: favoritesKey }),

@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNull, like, or } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
-import { item, node, type TiptapDoc } from '../../db/schema/index.js';
+import { item, node, type ItemSettings, type TiptapDoc } from '../../db/schema/index.js';
 
 export type ItemRow = typeof item.$inferSelect;
 export type ItemSummaryRow = Omit<ItemRow, 'content' | 'contentText' | 'searchVector'>;
@@ -19,6 +19,7 @@ export interface UpdateItemInput {
   title?: string;
   content?: TiptapDoc;
   contentText?: string;
+  settings?: ItemSettings;
   nodeId?: string;
   position?: string;
 }
@@ -42,6 +43,7 @@ export function createItemRepository(db: Database) {
         type: item.type,
         title: item.title,
         position: item.position,
+        settings: item.settings,
         deletedAt: item.deletedAt,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,

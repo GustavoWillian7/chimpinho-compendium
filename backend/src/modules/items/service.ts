@@ -4,6 +4,8 @@ import { keyBetween } from '../nodes/fractional-index.js';
 import { createNodeRepository } from '../nodes/repository.js';
 import { extractText } from './extract-text.js';
 import { createItemRepository, type ItemRow, type ItemSummaryRow } from './repository.js';
+import type { ItemSettings } from '../../db/schema/index.js';
+import { DEFAULT_NEW_PER_DAY } from './schemas.js';
 
 const EMPTY_DOC = { type: 'doc' as const, content: [] };
 
@@ -47,7 +49,7 @@ export class ItemService {
     return rows.map((r) => this.toSummary(r));
   }
 
-  async create(headers: Headers, nodeId: string, input: { title: string; type: 'note'; content?: ItemRow['content'] }) {
+  async create(headers: Headers, nodeId: string, input: { title: string; type: 'note' | 'flashcard_deck'; content?: ItemRow['content'] }) {
     const user = await this.requireSession(headers);
     const target = await this.requireNode(nodeId, user.id);
     if (target.archivedAt) throw new ItemError('node_archived', 409);
@@ -75,9 +77,21 @@ export class ItemService {
     return this.toItem(row);
   }
 
-  async update(headers: Headers, id: string, input: { title?: string; content?: ItemRow['content'] }) {
+  async update(
+    headers: Headers,
+    id: string,
+    input: { title?: string; content?: ItemRow['content']; settings?: ItemSettings },
+  ) {
     const user = await this.requireSession(headers);
+    let settings: ItemSettings | undefined;
+    if (input.settings !== undefined) {
+      const current = await this.repo.findById(id, user.id);
+      if (!current) throw new ItemError('not_found', 404);
+      if (current.type !== 'flashcard_deck') throw new ItemError('settings_not_allowed', 400);
+      settings = { ...current.settings, ...input.settings };
+    }
     const row = await this.repo.update(id, user.id, {
+      ...(settings !== undefined && { settings }),
       ...(input.title !== undefined && { title: input.title }),
       ...(input.content !== undefined && { content: input.content, contentText: extractText(input.content) }),
     });
@@ -131,6 +145,9 @@ export class ItemService {
       type: row.type,
       title: row.title,
       position: row.position,
+      ...(row.type === 'flashcard_deck' && {
+        settings: { newPerDay: row.settings.newPerDay ?? DEFAULT_NEW_PER_DAY },
+      }),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };

@@ -9,15 +9,24 @@ export const contentSchema = z
     message: 'content_too_large',
   });
 
+export const ITEM_TYPES = ['note', 'flashcard_deck'] as const;
+export const DEFAULT_NEW_PER_DAY = 20;
+
+export const settingsSchema = z.object({
+  newPerDay: z.number().int().min(0).max(1000).optional(),
+});
+
 export const createItemSchema = z.object({
   title: z.string().min(1).max(255),
-  type: z.literal('note').default('note'),
+  type: z.enum(ITEM_TYPES).default('note'),
   content: contentSchema.optional(),
 });
 
 export const updateItemSchema = z.object({
   title: z.string().min(1).max(255).optional(),
   content: contentSchema.optional(),
+  // Só para decks; em nota responde 400.
+  settings: settingsSchema.optional(),
 });
 
 export const moveItemSchema = z.object({

@@ -9,6 +9,10 @@ export interface TiptapDoc {
   [key: string]: unknown;
 }
 
+export interface ItemSettings {
+  newPerDay?: number;
+}
+
 const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
 export const item = pgTable(
@@ -26,6 +30,8 @@ export const item = pgTable(
     content: jsonb('content').$type<TiptapDoc>().notNull().default({ type: 'doc', content: [] }),
     contentText: text('content_text').notNull().default(''),
     position: text('position').notNull().default('0'),
+    // Ajustes por tipo (deck: `{ newPerDay }`). Notas não usam.
+    settings: jsonb('settings').$type<ItemSettings>().notNull().default({}),
     // Mantida pelo Postgres: título (peso A) + texto extraído (peso B). Nunca gravar.
     searchVector: tsvector('search_vector').generatedAlwaysAs(
       sql`setweight(to_tsvector('portuguese', "title"), 'A') || setweight(to_tsvector('portuguese', "content_text"), 'B')`,
@@ -35,7 +41,7 @@ export const item = pgTable(
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
   (t) => [
-    check('items_type_check', sql`${t.type} in ('note')`),
+    check('items_type_check', sql`${t.type} in ('note', 'flashcard_deck')`),
     index('items_user_id_idx').on(t.userId),
     index('items_node_id_idx').on(t.nodeId),
     index('items_position_idx').on(t.userId, t.nodeId, t.position),

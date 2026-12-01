@@ -37,7 +37,7 @@ src/
   config/env.ts        env validado com Zod
   db/                  client (PGlite|pg), schema/, migrations/
   plugins/auth-route.ts  ponte Fastify ↔ Better Auth
-  modules/               nodes, items, attachments, search (routes → service → repository)
+  modules/               nodes, items, cards, attachments, search (routes → service → repository)
   auth.ts              configuração do Better Auth
   app.ts               buildApp(): helmet, cors, rate-limit, rotas
   server.ts            entrypoint
@@ -58,11 +58,17 @@ Módulos de domínio (`modules/nodes`, `items`...) entram como `routes → servi
 - `POST /api/v1/nodes/:id/move` — mover/reordenar (`parentId`, `beforeId`, `afterId`)
 - `POST /api/v1/nodes/:id/archive` — arquivar/desarquivar (`{ archived: boolean }`)
 - `GET /api/v1/nodes/:nodeId/items` — listar items do node (sem `content`)
-- `POST /api/v1/nodes/:nodeId/items` — criar nota (`title`, `content?` em JSON Tiptap; 409 se o node está arquivado)
+- `POST /api/v1/nodes/:nodeId/items` — criar nota ou deck (`title`, `type?`: `note` | `flashcard_deck`, `content?` em JSON Tiptap; 409 se o node está arquivado)
 - `GET /api/v1/items/:id` — detalhe, com `content`
-- `PATCH /api/v1/items/:id` — atualizar `title` e/ou `content`
+- `PATCH /api/v1/items/:id` — atualizar `title`, `content` e, em deck, `settings` (`{ newPerDay }`, padrão 20)
 - `DELETE /api/v1/items/:id` — soft delete
 - `POST /api/v1/items/:id/move` — mover/reordenar (`nodeId`, `beforeId`, `afterId`)
+- `GET /api/v1/items/:deckId/cards` — cartas do deck; `POST` cria (`front`, `back`, texto simples)
+- `PATCH /api/v1/cards/:id` — editar `front`/`back`; `DELETE` — soft delete
+- `POST /api/v1/cards/:id/review` — `{ rating: 1-4, elapsedMs }`; agenda com FSRS e grava `card_reviewed` em `activity_events` (mesma transação)
+- `GET /api/v1/review/queue?deckId=&limit=` — vencidas, depois novas do dia (limite por deck), depois aprendizado que vence em até 20 min; cada carta traz `next` (vencimento por resposta)
+- `GET /api/v1/review/summary` — "cartas para hoje": `{ total, decks: [{ deckId, nodeId, title, due, new }] }`
+- `GET/PUT /api/v1/preferences` — `{ timezone }` (IANA); o dia de estudo vira às 04:00 nesse fuso
 - `POST /api/v1/items/:itemId/attachments` — reservar anexo (`filename`, `mime`, `sizeBytes`); devolve `{ attachment, upload }` com URL `PUT` pré-assinada. Imagem até 10 MB, PDF até 20 MB, áudio até 50 MB; SVG não é aceito
 - `POST /api/v1/attachments/:id/complete` — confirmar o upload (confere o tamanho no bucket)
 - `GET /api/v1/items/:itemId/attachments` — listar anexos confirmados

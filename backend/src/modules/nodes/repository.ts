@@ -12,6 +12,7 @@ export interface NodeRow {
   color: string | null;
   position: string;
   archivedAt: Date | null;
+  favoritedAt: Date | null;
   deletedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -34,6 +35,7 @@ export interface UpdateNodeInput {
   path?: string;
   position?: string;
   archivedAt?: Date | null;
+  favoritedAt?: Date | null;
   deletedAt?: Date | null;
 }
 

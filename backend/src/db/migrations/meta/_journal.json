@@ -43,6 +43,13 @@
       "when": 1796129223898,
       "tag": "0005_nice_shadow_king",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796130326983,
+      "tag": "0006_lush_wendigo",
+      "breakpoints": true
     }
   ]
 }

@@ -36,6 +36,7 @@ export const item = pgTable(
     searchVector: tsvector('search_vector').generatedAlwaysAs(
       sql`setweight(to_tsvector('portuguese', "title"), 'A') || setweight(to_tsvector('portuguese', "content_text"), 'B')`,
     ),
+    favoritedAt: timestamp('favorited_at'),
     deletedAt: timestamp('deleted_at'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),

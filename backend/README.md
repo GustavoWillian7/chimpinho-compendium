@@ -37,7 +37,7 @@ src/
   config/env.ts        env validado com Zod
   db/                  client (PGlite|pg), schema/, migrations/
   plugins/auth-route.ts  ponte Fastify ↔ Better Auth
-  modules/               nodes, items, cards, attachments, search (routes → service → repository)
+  modules/               nodes, items, cards, tags, attachments, search (routes → service → repository)
   auth.ts              configuração do Better Auth
   app.ts               buildApp(): helmet, cors, rate-limit, rotas
   server.ts            entrypoint
@@ -53,14 +53,17 @@ Módulos de domínio (`modules/nodes`, `items`...) entram como `routes → servi
 - `GET /api/v1/nodes` — listar árvore (`?archived=true` inclui arquivados)
 - `POST /api/v1/nodes` — criar node
 - `GET /api/v1/nodes/:id` — detalhe de um node
-- `PATCH /api/v1/nodes/:id` — atualizar título, ícone, cor
+- `PATCH /api/v1/nodes/:id` — atualizar título, ícone, cor, `favorite`
 - `DELETE /api/v1/nodes/:id` — soft delete (em cascata nos descendentes)
 - `POST /api/v1/nodes/:id/move` — mover/reordenar (`parentId`, `beforeId`, `afterId`)
 - `POST /api/v1/nodes/:id/archive` — arquivar/desarquivar (`{ archived: boolean }`)
 - `GET /api/v1/nodes/:nodeId/items` — listar items do node (sem `content`)
 - `POST /api/v1/nodes/:nodeId/items` — criar nota ou deck (`title`, `type?`: `note` | `flashcard_deck`, `content?` em JSON Tiptap; 409 se o node está arquivado)
 - `GET /api/v1/items/:id` — detalhe, com `content`
-- `PATCH /api/v1/items/:id` — atualizar `title`, `content` e, em deck, `settings` (`{ newPerDay }`, padrão 20)
+- `PATCH /api/v1/items/:id` — atualizar `title`, `content`, `favorite` e, em deck, `settings` (`{ newPerDay }`, padrão 20). Items vêm com `favorite` e `tags: [{ id, name }]`
+- `PUT /api/v1/items/:id/tags` — `{ names: string[] }` (até 20, 1–50 caracteres): substitui as tags do item; cria as que faltam, reaproveita sem diferenciar maiúsculas e apaga tags que ficam sem item
+- `GET /api/v1/tags` — `[{ id, name, count }]`
+- `GET /api/v1/favorites` — `{ nodes: [{ id, title }], items: [{ id, nodeId, type, title }] }`, mais recentes primeiro
 - `DELETE /api/v1/items/:id` — soft delete
 - `POST /api/v1/items/:id/move` — mover/reordenar (`nodeId`, `beforeId`, `afterId`)
 - `GET /api/v1/items/:deckId/cards` — cartas do deck; `POST` cria (`front`, `back`, texto simples)
@@ -74,7 +77,7 @@ Módulos de domínio (`modules/nodes`, `items`...) entram como `routes → servi
 - `GET /api/v1/items/:itemId/attachments` — listar anexos confirmados
 - `GET /api/v1/attachments/:id/download` — `{ url, expiresAt }` (URL assinada, 5 min)
 - `DELETE /api/v1/attachments/:id` — soft delete
-- `GET /api/v1/search?q=<texto>&limit=<1-50>` — busca em título e conteúdo das notas (full-text `portuguese` + prefixo no título). Devolve `{ id, nodeId, nodeTitle, nodeArchived, type, title, snippet, updatedAt }`. O `snippet` marca os termos com `` (início) e `` (fim), nunca HTML: o cliente deve renderizar como texto e destacar por conta própria. Aceita aspas para frase e `-termo` para excluir
+- `GET /api/v1/search?q=<texto>&tag=<nome>&limit=<1-50>` — busca em título e conteúdo (`q` e/ou `tag`; só com `tag`, lista os items da tag por data e o `snippet` é o começo do texto) (full-text `portuguese` + prefixo no título). Devolve `{ id, nodeId, nodeTitle, nodeArchived, type, title, snippet, updatedAt, tags }`. O `snippet` marca os termos com `` (início) e `` (fim), nunca HTML: o cliente deve renderizar como texto e destacar por conta própria. Aceita aspas para frase e `-termo` para excluir
 
 Sem `S3_*` no `.env`, as rotas de anexos respondem 503 `storage_not_configured`. Erros têm o formato `{ "error": "<codigo>" }`.
 

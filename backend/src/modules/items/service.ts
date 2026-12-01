@@ -4,6 +4,7 @@ import { keyBetween } from '../nodes/fractional-index.js';
 import { createNodeRepository } from '../nodes/repository.js';
 import { extractText } from './extract-text.js';
 import { createItemRepository, type ItemRow, type ItemSummaryRow } from './repository.js';
+import { createTagRepository, type TagRef } from '../tags/repository.js';
 import type { ItemSettings } from '../../db/schema/index.js';
 import { DEFAULT_NEW_PER_DAY } from './schemas.js';
 
@@ -21,6 +22,7 @@ export class ItemError extends Error {
 export class ItemService {
   private repo: ReturnType<typeof createItemRepository>;
   private nodes: ReturnType<typeof createNodeRepository>;
+  private tags: ReturnType<typeof createTagRepository>;
 
   constructor(
     db: Database,
@@ -28,6 +30,7 @@ export class ItemService {
   ) {
     this.repo = createItemRepository(db);
     this.nodes = createNodeRepository(db);
+    this.tags = createTagRepository(db);
   }
 
   private async requireSession(headers: Headers) {
@@ -46,7 +49,8 @@ export class ItemService {
     const user = await this.requireSession(headers);
     await this.requireNode(nodeId, user.id);
     const rows = await this.repo.findByNode(user.id, nodeId);
-    return rows.map((r) => this.toSummary(r));
+    const tags = await this.tags.tagsForItems(user.id, rows.map((r) => r.id));
+    return rows.map((r) => this.toSummary(r, tags.get(r.id)));
   }
 
   async create(headers: Headers, nodeId: string, input: { title: string; type: 'note' | 'flashcard_deck'; content?: ItemRow['content'] }) {
@@ -74,13 +78,13 @@ export class ItemService {
     const user = await this.requireSession(headers);
     const row = await this.repo.findById(id, user.id);
     if (!row) throw new ItemError('not_found', 404);
-    return this.toItem(row);
+    return this.withTags(user.id, row);
   }
 
   async update(
     headers: Headers,
     id: string,
-    input: { title?: string; content?: ItemRow['content']; settings?: ItemSettings },
+    input: { title?: string; content?: ItemRow['content']; settings?: ItemSettings; favorite?: boolean },
   ) {
     const user = await this.requireSession(headers);
     let settings: ItemSettings | undefined;
@@ -92,11 +96,12 @@ export class ItemService {
     }
     const row = await this.repo.update(id, user.id, {
       ...(settings !== undefined && { settings }),
+      ...(input.favorite !== undefined && { favoritedAt: input.favorite ? new Date() : null }),
       ...(input.title !== undefined && { title: input.title }),
       ...(input.content !== undefined && { content: input.content, contentText: extractText(input.content) }),
     });
     if (!row) throw new ItemError('not_found', 404);
-    return this.toItem(row);
+    return this.withTags(user.id, row);
   }
 
   async move(headers: Headers, id: string, input: { nodeId?: string; beforeId?: string | null; afterId?: string | null }) {
@@ -128,7 +133,7 @@ export class ItemService {
 
     const row = await this.repo.update(id, user.id, { nodeId, position: keyBetween(beforePos, afterPos) });
     if (!row) throw new ItemError('not_found', 404);
-    return this.toItem(row);
+    return this.withTags(user.id, row);
   }
 
   async delete(headers: Headers, id: string) {
@@ -138,7 +143,12 @@ export class ItemService {
     return { id: row.id, deletedAt: row.deletedAt };
   }
 
-  private toSummary(row: ItemSummaryRow) {
+  private async withTags(userId: string, row: ItemRow) {
+    const tags = await this.tags.tagsForItems(userId, [row.id]);
+    return this.toItem(row, tags.get(row.id));
+  }
+
+  private toSummary(row: ItemSummaryRow, tags: TagRef[] = []) {
     return {
       id: row.id,
       nodeId: row.nodeId,
@@ -148,12 +158,14 @@ export class ItemService {
       ...(row.type === 'flashcard_deck' && {
         settings: { newPerDay: row.settings.newPerDay ?? DEFAULT_NEW_PER_DAY },
       }),
+      favorite: row.favoritedAt !== null,
+      tags,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
   }
 
-  private toItem(row: ItemRow) {
-    return { ...this.toSummary(row), content: row.content };
+  private toItem(row: ItemRow, tags?: TagRef[]) {
+    return { ...this.toSummary(row, tags), content: row.content };
   }
 }

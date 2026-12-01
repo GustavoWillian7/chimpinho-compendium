@@ -27,6 +27,7 @@ export const updateItemSchema = z.object({
   content: contentSchema.optional(),
   // Só para decks; em nota responde 400.
   settings: settingsSchema.optional(),
+  favorite: z.boolean().optional(),
 });
 
 export const moveItemSchema = z.object({

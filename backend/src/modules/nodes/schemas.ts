@@ -9,6 +9,7 @@ export const createNodeSchema = z.object({
 
 export const updateNodeSchema = z.object({
   title: z.string().min(1).max(255).optional(),
+  favorite: z.boolean().optional(),
   icon: z.string().max(50).optional(),
   color: z.string().max(50).optional(),
 });

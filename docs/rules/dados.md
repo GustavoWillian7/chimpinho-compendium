@@ -9,7 +9,8 @@
 - **activity_events** — só inserção: `id, user_id, type, occurred_at, item_id, card_id, data (jsonb)`. Base de XP/metas/conquistas.
 - **user_preferences** — `user_id, timezone`.
 - **attachments** — `id, user_id, item_id, storage_key, filename, mime, size_bytes, created_at`.
-- **tags** / **item_tags** — tags por usuário, N:N com items.
+- **tags** / **item_tags** — tags por usuário (nome único sem diferenciar maiúsculas), N:N com items.
+- **favoritos** — `favorited_at` em `nodes` e `items` (null = não favorito).
 - **links** — `from_item_id, to_item_id` (backlinks de `[[nota]]`).
 
 ## Regras

@@ -77,9 +77,13 @@ export class NodeService {
     return this.toNode(row);
   }
 
-  async update(headers: Headers, id: string, input: UpdateNodeInput) {
+  async update(headers: Headers, id: string, input: Omit<UpdateNodeInput, 'favoritedAt'> & { favorite?: boolean }) {
     const user = await this.requireSession(headers);
-    const row = await this.repo.update(id, user.id, input);
+    const { favorite, ...rest } = input;
+    const row = await this.repo.update(id, user.id, {
+      ...rest,
+      ...(favorite !== undefined && { favoritedAt: favorite ? new Date() : null }),
+    });
     if (!row) throw new NodeError('not_found', 404);
     return this.toNode(row);
   }
@@ -158,6 +162,7 @@ export class NodeService {
       color: row.color,
       position: row.position,
       archivedAt: row.archivedAt,
+      favorite: row.favoritedAt !== null,
       deletedAt: row.deletedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

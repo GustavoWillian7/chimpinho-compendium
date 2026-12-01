@@ -20,6 +20,7 @@ export interface UpdateItemInput {
   content?: TiptapDoc;
   contentText?: string;
   settings?: ItemSettings;
+  favoritedAt?: Date | null;
   nodeId?: string;
   position?: string;
 }
@@ -44,6 +45,7 @@ export function createItemRepository(db: Database) {
         title: item.title,
         position: item.position,
         settings: item.settings,
+        favoritedAt: item.favoritedAt,
         deletedAt: item.deletedAt,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,

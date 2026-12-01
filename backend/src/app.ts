@@ -13,6 +13,8 @@ import { ItemError } from './modules/items/service.js';
 import { cardsRoutes } from './modules/cards/routes.js';
 import { CardError } from './modules/cards/service.js';
 import { searchRoutes } from './modules/search/routes.js';
+import { tagsRoutes } from './modules/tags/routes.js';
+import { TagError } from './modules/tags/service.js';
 import { SearchError } from './modules/search/service.js';
 import { attachmentsRoutes } from './modules/attachments/routes.js';
 import { AttachmentError } from './modules/attachments/service.js';
@@ -35,6 +37,7 @@ export async function buildApp(
     if (
       error instanceof NodeError || error instanceof ItemError ||
       error instanceof CardError ||
+      error instanceof TagError ||
       error instanceof AttachmentError ||
       error instanceof SearchError
     ) {
@@ -60,6 +63,7 @@ export async function buildApp(
   await app.register(itemsRoutes, { db, auth });
   await app.register(cardsRoutes, { db, auth, clock: deps.clock });
   await app.register(searchRoutes, { db, auth });
+  await app.register(tagsRoutes, { db, auth });
   await app.register(attachmentsRoutes, { db, auth, storage: deps.storage ?? createS3Storage(env) });
 
   // Rota protegida de exemplo; será o padrão de todo módulo.

@@ -15,6 +15,7 @@ export const node = pgTable(
     color: text('color'),
     position: text('position').notNull().default('0'),
     archivedAt: timestamp('archived_at'),
+    favoritedAt: timestamp('favorited_at'),
     deletedAt: timestamp('deleted_at'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),

@@ -76,6 +76,26 @@ describe('NotePage', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Salvo'));
   });
 
+  it('estrela continua acesa depois que o servidor salva o favorito', async () => {
+    let favorite = false;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const method = init?.method ?? 'GET';
+        if (method === 'GET' && url === '/api/v1/tags') return new Response('[]');
+        if (method === 'PATCH') favorite = JSON.parse(String(init?.body)).favorite;
+        return new Response(JSON.stringify({ ...note, favorite }));
+      }),
+    );
+    renderPage();
+    const star = await screen.findByRole('button', { name: /Escalas/ });
+    await userEvent.click(star);
+    await waitFor(() => expect(favorite).toBe(true));
+    // Espera a mutação terminar e a página buscar a nota de novo.
+    await new Promise((r) => setTimeout(r, 100));
+    expect(star).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('não envia título vazio', async () => {
     const writes = mockApi();
     renderPage();

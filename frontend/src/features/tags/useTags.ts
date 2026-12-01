@@ -13,6 +13,8 @@ function useRefreshItem() {
   return (itemId: string) =>
     Promise.all([
       qc.invalidateQueries({ queryKey: ['items', 'node'] }),
+      // Página da nota (useNote); sem isso a estrela volta ao valor antigo.
+      qc.invalidateQueries({ queryKey: ['item', itemId] }),
       qc.invalidateQueries({ queryKey: ['deck', itemId] }),
       qc.invalidateQueries({ queryKey: ['itemPage', itemId] }),
       qc.invalidateQueries({ queryKey: ['search'] }),

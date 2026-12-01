@@ -32,7 +32,11 @@
 - [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md`
 - [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md`
 
-**Onde paramos (2026-12-01):** Fase 1 fechada (exceto UI de anexos, que depende do R2 real). Fase 2 concluída no código: decks/flashcards/revisão/eventos, tags/favoritos e checklists/links. Próximo: escolher entre a Fase 3 e a Fase 4. Conferências em aberto no navegador: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; decks e revisão; tags e favoritos; checklists e links.
+**Onde paramos (2026-12-01):** trabalho **pausado** pelo dono após fechar a Fase 2; tudo publicado na `main`.
+- Fase 1 fechada (exceto UI de anexos, que depende de configurar o bucket R2 real).
+- Fase 2 concluída no código: decks/flashcards/revisão/eventos (015), tags/favoritos (016) e checklists/links (017).
+- **Nenhuma conferência no navegador foi feita ainda.** Em aberto: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; decks e revisão; tags e favoritos; checklists e links. Vale fazer antes de começar a próxima fase, para corrigir o que aparecer.
+- **Ao retomar:** decidir entre a Fase 3 (conforto e segurança) e a Fase 4 (gamificação; os eventos `card_reviewed` e `checklist_completed` já estão sendo gravados). Pendências pequenas de cada etapa estão na seção "Pendências" de cada `NNN-*.md`.
 
 **Fase 2 — Estudo** (concluída no código, falta conferir no navegador)
 - [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (não conferido no navegador)

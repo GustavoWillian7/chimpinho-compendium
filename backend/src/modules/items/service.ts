@@ -2,13 +2,28 @@ import type { Auth } from '../../auth.js';
 import type { Database } from '../../db/client.js';
 import { keyBetween } from '../nodes/fractional-index.js';
 import { createNodeRepository } from '../nodes/repository.js';
-import { extractText } from './extract-text.js';
+import { extractItemText } from './extract-text.js';
 import { createItemRepository, type ItemRow, type ItemSummaryRow } from './repository.js';
 import { createTagRepository, type TagRef } from '../tags/repository.js';
-import type { ItemSettings } from '../../db/schema/index.js';
-import { DEFAULT_NEW_PER_DAY } from './schemas.js';
+import type { ChecklistContent, ItemContent, ItemSettings } from '../../db/schema/index.js';
+import { CONTENT_KIND, DEFAULT_NEW_PER_DAY, type ItemType } from './schemas.js';
 
 const EMPTY_DOC = { type: 'doc' as const, content: [] };
+const EMPTY_CHECKLIST: ChecklistContent = { type: 'checklist', entries: [] };
+
+const isComplete = (c: ItemContent | undefined) =>
+  c?.type === 'checklist' && c.entries.length > 0 && c.entries.every((e) => e.done);
+
+/** Campos derivados do conteúdo que a lista mostra sem trazer o `content` inteiro. */
+type SummaryExtras = Pick<ItemSummaryRow, 'linkUrl' | 'checklistDone' | 'checklistTotal'>;
+
+function extrasFromContent(content: ItemContent): SummaryExtras {
+  return {
+    linkUrl: content.type === 'link' ? content.url : null,
+    checklistDone: content.type === 'checklist' ? content.entries.filter((e) => e.done).length : null,
+    checklistTotal: content.type === 'checklist' ? content.entries.length : null,
+  };
+}
 
 export class ItemError extends Error {
   constructor(
@@ -53,14 +68,30 @@ export class ItemService {
     return rows.map((r) => this.toSummary(r, tags.get(r.id)));
   }
 
-  async create(headers: Headers, nodeId: string, input: { title: string; type: 'note' | 'flashcard_deck'; content?: ItemRow['content'] }) {
+  private defaultContent(type: ItemType): ItemContent {
+    switch (CONTENT_KIND[type]) {
+      case 'checklist':
+        return EMPTY_CHECKLIST;
+      case 'link':
+        throw new ItemError('url_required', 400);
+      default:
+        return EMPTY_DOC;
+    }
+  }
+
+  private requireKind(type: string, content: ItemContent) {
+    if (CONTENT_KIND[type as ItemType] !== content.type) throw new ItemError('content_type_mismatch', 400);
+  }
+
+  async create(headers: Headers, nodeId: string, input: { title: string; type: ItemType; content?: ItemContent }) {
     const user = await this.requireSession(headers);
+    if (input.content) this.requireKind(input.type, input.content);
+    const content = input.content ?? this.defaultContent(input.type);
     const target = await this.requireNode(nodeId, user.id);
     if (target.archivedAt) throw new ItemError('node_archived', 409);
 
     const siblings = await this.repo.findByNode(user.id, nodeId);
     const position = keyBetween(siblings[siblings.length - 1]?.position ?? null, null);
-    const content = input.content ?? EMPTY_DOC;
 
     const row = await this.repo.insert({
       userId: user.id,
@@ -68,7 +99,7 @@ export class ItemService {
       type: input.type,
       title: input.title,
       content,
-      contentText: extractText(content),
+      contentText: extractItemText(content),
       position,
     });
     return this.toItem(row);
@@ -84,22 +115,35 @@ export class ItemService {
   async update(
     headers: Headers,
     id: string,
-    input: { title?: string; content?: ItemRow['content']; settings?: ItemSettings; favorite?: boolean },
+    input: { title?: string; content?: ItemContent; settings?: ItemSettings; favorite?: boolean },
   ) {
     const user = await this.requireSession(headers);
     let settings: ItemSettings | undefined;
-    if (input.settings !== undefined) {
-      const current = await this.repo.findById(id, user.id);
+    let current: ItemRow | undefined;
+    if (input.settings !== undefined || input.content !== undefined) {
+      current = await this.repo.findById(id, user.id);
       if (!current) throw new ItemError('not_found', 404);
+    }
+    if (current && input.settings !== undefined) {
       if (current.type !== 'flashcard_deck') throw new ItemError('settings_not_allowed', 400);
       settings = { ...current.settings, ...input.settings };
     }
-    const row = await this.repo.update(id, user.id, {
+    if (current && input.content !== undefined) this.requireKind(current.type, input.content);
+
+    const changes = {
       ...(settings !== undefined && { settings }),
       ...(input.favorite !== undefined && { favoritedAt: input.favorite ? new Date() : null }),
       ...(input.title !== undefined && { title: input.title }),
-      ...(input.content !== undefined && { content: input.content, contentText: extractText(input.content) }),
-    });
+      ...(input.content !== undefined && { content: input.content, contentText: extractItemText(input.content) }),
+    };
+    // Checklist que acabou de ficar completa: registra o evento (reutilizável, pode repetir após desmarcar).
+    const completed = isComplete(input.content) && !isComplete(current?.content);
+    const row = completed
+      ? await this.repo.updateWithEvent(id, user.id, changes, {
+          type: 'checklist_completed',
+          data: { entries: (input.content as ChecklistContent).entries.length },
+        })
+      : await this.repo.update(id, user.id, changes);
     if (!row) throw new ItemError('not_found', 404);
     return this.withTags(user.id, row);
   }
@@ -158,6 +202,10 @@ export class ItemService {
       ...(row.type === 'flashcard_deck' && {
         settings: { newPerDay: row.settings.newPerDay ?? DEFAULT_NEW_PER_DAY },
       }),
+      ...(row.type === 'link' && row.linkUrl !== null && { url: row.linkUrl }),
+      ...(row.type === 'checklist' && {
+        progress: { done: row.checklistDone ?? 0, total: row.checklistTotal ?? 0 },
+      }),
       favorite: row.favoritedAt !== null,
       tags,
       createdAt: row.createdAt,
@@ -166,6 +214,6 @@ export class ItemService {
   }
 
   private toItem(row: ItemRow, tags?: TagRef[]) {
-    return { ...this.toSummary(row, tags), content: row.content };
+    return { ...this.toSummary({ ...row, ...extrasFromContent(row.content) }, tags), content: row.content };
   }
 }

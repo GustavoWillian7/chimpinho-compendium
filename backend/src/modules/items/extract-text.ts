@@ -34,3 +34,18 @@ export function extractText(doc: unknown): string {
     .replace(/\n{2,}/g, '\n')
     .trim();
 }
+
+/** Texto para a busca conforme o formato do conteúdo (nota/deck, checklist ou link). */
+export function extractItemText(content: unknown): string {
+  const c = content as { type?: unknown; entries?: unknown; url?: unknown; description?: unknown };
+  if (c?.type === 'checklist' && Array.isArray(c.entries)) {
+    return c.entries
+      .map((e) => (e && typeof e === 'object' && typeof e.text === 'string' ? e.text : ''))
+      .filter(Boolean)
+      .join('\n');
+  }
+  if (c?.type === 'link') {
+    return [c.url, c.description].filter((s): s is string => typeof s === 'string' && s !== '').join('\n');
+  }
+  return extractText(content);
+}

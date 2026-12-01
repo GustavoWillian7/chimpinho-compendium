@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractText } from '../src/modules/items/extract-text.js';
+import { extractItemText, extractText } from '../src/modules/items/extract-text.js';
 
 describe('extractText', () => {
   it('retorna string vazia para documento vazio', () => {
@@ -32,5 +32,21 @@ describe('extractText', () => {
       ],
     };
     expect(extractText(doc)).toBe('um\ndois');
+  });
+});
+
+describe('extractItemText', () => {
+  it('junta as entradas da checklist, uma por linha', () => {
+    const content = { type: 'checklist', entries: [{ id: 'a', text: 'Rodar testes', done: true }, { id: 'b', text: 'Subir', done: false }] };
+    expect(extractItemText(content)).toBe('Rodar testes\nSubir');
+  });
+
+  it('usa URL e descrição do link', () => {
+    expect(extractItemText({ type: 'link', url: 'https://example.com' })).toBe('https://example.com');
+    expect(extractItemText({ type: 'link', url: 'https://example.com', description: 'docs' })).toBe('https://example.com\ndocs');
+  });
+
+  it('cai no texto do Tiptap para notas', () => {
+    expect(extractItemText({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'oi' }] }] })).toBe('oi');
   });
 });

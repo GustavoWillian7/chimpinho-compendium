@@ -1,0 +1,2 @@
+ALTER TABLE "items" DROP CONSTRAINT "items_type_check";--> statement-breakpoint
+ALTER TABLE "items" ADD CONSTRAINT "items_type_check" CHECK ("items"."type" in ('note', 'flashcard_deck', 'checklist', 'link'));

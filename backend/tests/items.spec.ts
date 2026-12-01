@@ -180,7 +180,7 @@ describe('items', () => {
   it('valida entrada: tipo, forma do conteúdo, título e tamanho', async () => {
     const node = await newNode('Validação');
     const url = `/api/v1/nodes/${node.id}/items`;
-    expect((await post(url, { title: 'x', type: 'checklist' })).statusCode).toBe(400);
+    expect((await post(url, { title: 'x', type: 'outro' })).statusCode).toBe(400);
     expect((await post(url, { title: 'x', content: { type: 'outro' } })).statusCode).toBe(400);
     expect((await post(url, { title: 'x', content: 'texto' })).statusCode).toBe(400);
     expect((await post(url, { title: '' })).statusCode).toBe(400);

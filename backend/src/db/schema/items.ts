@@ -9,6 +9,26 @@ export interface TiptapDoc {
   [key: string]: unknown;
 }
 
+export interface ChecklistEntry {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface ChecklistContent {
+  type: 'checklist';
+  entries: ChecklistEntry[];
+}
+
+export interface LinkContent {
+  type: 'link';
+  url: string;
+  description?: string;
+}
+
+/** `content` conforme o tipo: nota e deck usam o documento Tiptap. */
+export type ItemContent = TiptapDoc | ChecklistContent | LinkContent;
+
 export interface ItemSettings {
   newPerDay?: number;
 }
@@ -27,7 +47,7 @@ export const item = pgTable(
       .references(() => node.id, { onDelete: 'cascade' }),
     type: text('type').notNull().default('note'),
     title: text('title').notNull(),
-    content: jsonb('content').$type<TiptapDoc>().notNull().default({ type: 'doc', content: [] }),
+    content: jsonb('content').$type<ItemContent>().notNull().default({ type: 'doc', content: [] }),
     contentText: text('content_text').notNull().default(''),
     position: text('position').notNull().default('0'),
     // Ajustes por tipo (deck: `{ newPerDay }`). Notas não usam.
@@ -42,7 +62,7 @@ export const item = pgTable(
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
   (t) => [
-    check('items_type_check', sql`${t.type} in ('note', 'flashcard_deck')`),
+    check('items_type_check', sql`${t.type} in ('note', 'flashcard_deck', 'checklist', 'link')`),
     index('items_user_id_idx').on(t.userId),
     index('items_node_id_idx').on(t.nodeId),
     index('items_position_idx').on(t.userId, t.nodeId, t.position),

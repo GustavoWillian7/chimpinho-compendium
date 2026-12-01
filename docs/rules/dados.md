@@ -5,6 +5,7 @@
 - **nodes** — árvore: `id, user_id, parent_id, path, title, icon, color, position, archived_at, deleted_at`.
 - **items** — conteúdo dentro de um node: `id, user_id, node_id, type, title, content (jsonb), position, deleted_at`.
   - `type`: `note | flashcard_deck | checklist | link`
+  - `content` por tipo: nota e deck usam o JSON do Tiptap; checklist `{ type: 'checklist', entries: [{ id, text, done }] }`; link `{ type: 'link', url, description? }` (só `http`/`https`).
 - **cards** — `id, user_id, deck_id (item), front, back, position, state, due_at, stability, difficulty, scheduled_days, learning_steps, reps, lapses, last_review_at, deleted_at`.
 - **activity_events** — só inserção: `id, user_id, type, occurred_at, item_id, card_id, data (jsonb)`. Base de XP/metas/conquistas.
 - **user_preferences** — `user_id, timezone`.

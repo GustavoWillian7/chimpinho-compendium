@@ -32,13 +32,13 @@
 - [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md`
 - [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md`
 
-**Onde paramos (2026-12-01):** Fase 1 fechada (exceto UI de anexos, que depende do R2 real). Fase 2: decks/flashcards/revisão/eventos e tags/favoritos prontos. Próximo recorte: checklists e links. Conferências em aberto no navegador: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; decks e revisão; tags e favoritos.
+**Onde paramos (2026-12-01):** Fase 1 fechada (exceto UI de anexos, que depende do R2 real). Fase 2 concluída no código: decks/flashcards/revisão/eventos, tags/favoritos e checklists/links. Próximo: escolher entre a Fase 3 e a Fase 4. Conferências em aberto no navegador: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; decks e revisão; tags e favoritos; checklists e links.
 
-**Fase 2 — Estudo** (em andamento)
+**Fase 2 — Estudo** (concluída no código, falta conferir no navegador)
 - [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (não conferido no navegador)
 - [x] Registro de eventos de atividade (base da gamificação, ver Fase 4) — `card_reviewed` por enquanto
 - [x] Tags e favoritos — ver `016-fase2-tags-favoritos.md` (não conferido no navegador)
-- Checklists e links
+- [x] Checklists e links — ver `017-fase2-checklists-links.md` (não conferido no navegador)
 
 **Fase 3 — Conforto e segurança**
 - Roda de criação rápida

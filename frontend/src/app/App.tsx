@@ -3,7 +3,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { LoginPage } from '../features/auth/LoginPage';
 import { expireSession } from '../features/auth/useSession';
 import { setUnauthorizedHandler } from '../lib/api';
-import { NotePage } from '../features/notes/NotePage';
+import { lazyPage } from '../lib/lazy-page';
 import { SearchPage } from '../features/search/SearchPage';
 import { TopicPage } from '../features/notes/TopicPage';
 import { TreePage } from '../features/tree/TreePage';
@@ -24,7 +24,11 @@ const router = createBrowserRouter([
       { index: true, element: <TreePage /> },
       { path: 'topics/:nodeId', element: <TopicPage /> },
       { path: 'search', element: <SearchPage /> },
-      { path: 'notes/:id', element: <NotePage /> },
+      // O editor (Tiptap/ProseMirror) é a maior parte do bundle: só carrega ao abrir uma nota.
+      {
+        path: 'notes/:id',
+        lazy: lazyPage(() => import('../features/notes/NotePage').then((m) => m.NotePage)),
+      },
     ],
   },
 ]);

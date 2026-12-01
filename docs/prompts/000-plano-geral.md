@@ -30,8 +30,9 @@
 - [x] Sessão expirada no meio do uso (volta ao login, rascunho da nota preservado) — ver `011-fase1-sessao-expirada.md` (não conferido no navegador)
 - [x] CI (GitHub Actions: backend e frontend) — ver `012-fase1-ci.md` (primeira execução no GitHub passou, 2026-12-01)
 - [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md`
+- [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md`
 
-**Onde paramos (2026-12-01):** Fase 1 fechada, exceto a UI de anexos (depende do R2 real). Ordem combinada: (1) pendências pequenas da Fase 1 — ~~401 no meio do uso~~, ~~CI~~, ~~mover/apagar notas pela lista do tópico~~ (feitos), bundle do Tiptap; (2) Fase 2 (decks, flashcards, eventos de atividade); (3) configurar R2 e fazer a UI de anexos quando precisar. Conferências em aberto: PWA offline e mobile; sessão expirada e ações nas notas no navegador.
+**Onde paramos (2026-12-01):** Fase 1 fechada, exceto a UI de anexos (depende do R2 real). Ordem combinada: (1) pendências pequenas da Fase 1 — ~~401 no meio do uso~~, ~~CI~~, ~~mover/apagar notas pela lista do tópico~~, ~~bundle do Tiptap~~ (todas feitas); (2) Fase 2 (decks, flashcards, eventos de atividade); (3) configurar R2 e fazer a UI de anexos quando precisar. Conferências em aberto: PWA offline e mobile; sessão expirada, ações nas notas e carregamento do editor no navegador. **Próximo passo: Fase 2.**
 
 **Fase 2 — Estudo**
 - Decks e flashcards com repetição espaçada

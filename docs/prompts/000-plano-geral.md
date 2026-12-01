@@ -28,8 +28,9 @@
 - [x] PWA instalável — ver `010-fase1-pwa.md` (opção "Instalar" aparece no desktop, 2026-11-24; Cache Storage sem /api/ conferido; offline e mobile não testados)
 
 - [x] Sessão expirada no meio do uso (volta ao login, rascunho da nota preservado) — ver `011-fase1-sessao-expirada.md` (não conferido no navegador)
+- [x] CI (GitHub Actions: backend e frontend) — ver `012-fase1-ci.md`
 
-**Onde paramos (2026-12-01):** Fase 1 fechada, exceto a UI de anexos (depende do R2 real). Ordem combinada: (1) pendências pequenas da Fase 1 — ~~401 no meio do uso~~ (feito), CI, mover/apagar notas pela lista do tópico, bundle do Tiptap; (2) Fase 2 (decks, flashcards, eventos de atividade); (3) configurar R2 e fazer a UI de anexos quando precisar. Conferências em aberto: PWA offline e mobile; sessão expirada no navegador.
+**Onde paramos (2026-12-01):** Fase 1 fechada, exceto a UI de anexos (depende do R2 real). Ordem combinada: (1) pendências pequenas da Fase 1 — ~~401 no meio do uso~~, ~~CI~~ (feitos), mover/apagar notas pela lista do tópico, bundle do Tiptap; (2) Fase 2 (decks, flashcards, eventos de atividade); (3) configurar R2 e fazer a UI de anexos quando precisar. Conferências em aberto: PWA offline e mobile; sessão expirada no navegador.
 
 **Fase 2 — Estudo**
 - Decks e flashcards com repetição espaçada

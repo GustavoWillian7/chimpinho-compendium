@@ -36,8 +36,7 @@ Ficaram para depois: mobile (360 px, toque) e PWA offline (precisa de `build` + 
 
 ## Resultado
 - Frontend: `lint`, `typecheck`, `build` e **72 testes** (4 novos do modal; 1 do favorito; testes de apagar reescritos para clicar no modal, incluindo Esc). JS inicial: 335 kB (105 kB gzip).
-- **Modal não conferido no navegador ainda.**
+- Modal conferido no navegador pelo dono (2026-12-01): aprovado.
 
 ## Pendências
-- Conferir o modal no navegador: visual, foco, Tab, Esc, clique fora.
 - Mobile (360 px) e PWA offline continuam sem conferência.

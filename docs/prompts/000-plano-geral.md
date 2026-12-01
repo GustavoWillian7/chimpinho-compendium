@@ -35,7 +35,7 @@
 **Onde paramos (2026-12-01):** Fase 2 fechada e conferida no desktop pelo dono; tudo na `main`.
 - Fase 1 fechada (exceto UI de anexos, que depende de configurar o bucket R2 real).
 - Conferência no desktop (2026-12-01): tudo ok; o único bug (estrela da nota) foi corrigido na 018, que também trocou o `window.confirm` por um modal no estilo RDR2.
-- **Falta conferir:** o modal novo (018); mobile (360 px, toque) e PWA offline (precisa de `build` + `preview`).
+- **Falta conferir:** mobile (360 px, toque) e PWA offline (precisa de `build` + `preview`).
 - **Ao retomar:** decidir entre a Fase 3 (conforto e segurança) e a Fase 4 (gamificação; os eventos `card_reviewed` e `checklist_completed` já estão sendo gravados). Pendências pequenas de cada etapa estão na seção "Pendências" de cada `NNN-*.md`.
 
 **Fase 2 — Estudo** (concluída; conferida no desktop, falta mobile)
@@ -43,7 +43,7 @@
 - [x] Registro de eventos de atividade (base da gamificação, ver Fase 4) — `card_reviewed` por enquanto
 - [x] Tags e favoritos — ver `016-fase2-tags-favoritos.md` (conferido no desktop; bug da estrela na nota corrigido na 018)
 - [x] Checklists e links — ver `017-fase2-checklists-links.md` (conferido no desktop, 2026-12-01)
-- [x] Modal de confirmação no estilo RDR2 no lugar do `window.confirm` — ver `018-conferencia-desktop-e-modal.md` (não conferido no navegador)
+- [x] Modal de confirmação no estilo RDR2 no lugar do `window.confirm` — ver `018-conferencia-desktop-e-modal.md` (conferido no desktop, 2026-12-01)
 
 **Fase 3 — Conforto e segurança**
 - Roda de criação rápida

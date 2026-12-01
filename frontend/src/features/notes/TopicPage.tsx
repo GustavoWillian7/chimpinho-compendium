@@ -1,9 +1,14 @@
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { ApiError } from '../../lib/api';
 import { t } from '../../lib/strings';
 import { useTree } from '../tree/useTree';
 import type { TopicNode } from '../tree/api';
+import type { MoveNote, NoteSummary } from './api';
 import { useNoteMutations, useNotes } from './useNotes';
+
+type Mutations = ReturnType<typeof useNoteMutations>;
 
 function findNode(nodes: TopicNode[], id: string): TopicNode | undefined {
   for (const n of nodes) {
@@ -14,18 +19,164 @@ function findNode(nodes: TopicNode[], id: string): TopicNode | undefined {
   return undefined;
 }
 
+function flatten(nodes: TopicNode[], depth = 0): { node: TopicNode; depth: number }[] {
+  return nodes.flatMap((node) => [{ node, depth }, ...flatten(node.children, depth + 1)]);
+}
+
+const iconButton = 'min-h-11 min-w-11 text-gray hover:text-yellow disabled:opacity-30';
+
+function MoveForm({
+  topics,
+  currentId,
+  onSubmit,
+  onCancel,
+}: {
+  topics: TopicNode[];
+  currentId: string;
+  onSubmit: (nodeId: string) => void;
+  onCancel: () => void;
+}) {
+  const options = flatten(topics).filter((o) => o.node.id !== currentId);
+  const [target, setTarget] = useState(options[0]?.node.id ?? '');
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (target) onSubmit(target);
+  };
+  return (
+    <form onSubmit={submit} className="flex flex-wrap gap-2 pb-3">
+      <select
+        autoFocus
+        aria-label={t.notes.destination}
+        value={target}
+        onChange={(e) => setTarget(e.target.value)}
+        className="min-h-11 min-w-0 flex-1 rounded-panel border border-gray/40 bg-black px-3 focus:border-yellow"
+      >
+        {options.map(({ node, depth }) => (
+          <option key={node.id} value={node.id}>
+            {'  '.repeat(depth) + node.title}
+          </option>
+        ))}
+      </select>
+      <Button type="submit" disabled={!target}>
+        {t.notes.move}
+      </Button>
+      <Button type="button" variant="ghost" onClick={onCancel}>
+        {t.cancel}
+      </Button>
+    </form>
+  );
+}
+
+function NoteRow({
+  note,
+  prev,
+  next,
+  topics,
+  m,
+  onMove,
+}: {
+  note: NoteSummary;
+  prev?: NoteSummary;
+  next?: NoteSummary;
+  topics: TopicNode[];
+  m: Mutations;
+  onMove: (id: string, to: MoveNote) => void;
+}) {
+  const [moving, setMoving] = useState(false);
+  const busy = m.move.isPending || m.remove.isPending;
+
+  return (
+    <li className="border-b border-gray/30 last:border-b-0">
+      <div className="flex items-center">
+        <Link
+          to={`/notes/${note.id}`}
+          className="min-h-11 flex-1 truncate py-3 font-sub text-lg font-semibold hover:text-yellow"
+        >
+          {note.title}
+        </Link>
+        <button
+          type="button"
+          aria-label={`${t.notes.moveUp}: ${note.title}`}
+          disabled={!prev || busy}
+          onClick={() => prev && onMove(note.id, { beforeId: prev.id })}
+          className={iconButton}
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          aria-label={`${t.notes.moveDown}: ${note.title}`}
+          disabled={!next || busy}
+          onClick={() => next && onMove(note.id, { afterId: next.id })}
+          className={iconButton}
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          aria-label={`${t.notes.moveTo}: ${note.title}`}
+          aria-expanded={moving}
+          disabled={busy}
+          onClick={() => setMoving(!moving)}
+          className={iconButton}
+        >
+          ⇄
+        </button>
+        <button
+          type="button"
+          aria-label={`${t.notes.delete}: ${note.title}`}
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(t.notes.confirmDelete(note.title))) m.remove.mutate(note.id);
+          }}
+          className="min-h-11 min-w-11 text-gray hover:text-white disabled:opacity-30"
+        >
+          ✕
+        </button>
+      </div>
+      {moving && (
+        <MoveForm
+          topics={topics}
+          currentId={note.nodeId}
+          onCancel={() => setMoving(false)}
+          onSubmit={(nodeId) => {
+            setMoving(false);
+            onMove(note.id, { nodeId });
+          }}
+        />
+      )}
+    </li>
+  );
+}
+
 export function TopicPage() {
   const { nodeId = '' } = useParams();
   const navigate = useNavigate();
   const tree = useTree();
   const notes = useNotes(nodeId);
   const m = useNoteMutations(nodeId);
+  const [error, setError] = useState<string | null>(null);
   const node = tree.data ? findNode(tree.data, nodeId) : undefined;
 
   const create = () =>
     m.create.mutate(t.notes.untitled, {
       onSuccess: (note) => navigate(`/notes/${note.id}`),
     });
+
+  const move = (id: string, to: MoveNote) => {
+    setError(null);
+    m.move.mutate(
+      { id, to },
+      {
+        onError: (e) =>
+          setError(
+            e instanceof ApiError && e.code === 'node_archived'
+              ? t.notes.archivedTarget
+              : t.notes.actionError,
+          ),
+      },
+    );
+  };
 
   if (tree.data && !node) return <p className="text-gray">{t.notes.notFound}</p>;
 
@@ -43,9 +194,9 @@ export function TopicPage() {
         </Button>
       </div>
       {notes.isPending && <p className="text-gray">{t.loading}</p>}
-      {notes.isError && (
+      {(notes.isError || error || m.remove.isError) && (
         <p role="alert" className="text-yellow">
-          {t.auth.generic}
+          {error ?? (notes.isError ? t.auth.generic : t.notes.actionError)}
         </p>
       )}
       {notes.data && notes.data.length === 0 && (
@@ -53,15 +204,16 @@ export function TopicPage() {
       )}
       {notes.data && notes.data.length > 0 && (
         <ul className="border-y border-gray/30">
-          {notes.data.map((n) => (
-            <li key={n.id} className="flex items-center">
-              <Link
-                to={`/notes/${n.id}`}
-                className="min-h-11 flex-1 truncate py-3 font-sub text-lg font-semibold hover:text-yellow"
-              >
-                {n.title}
-              </Link>
-            </li>
+          {notes.data.map((n, i, all) => (
+            <NoteRow
+              key={n.id}
+              note={n}
+              prev={all[i - 1]}
+              next={all[i + 1]}
+              topics={tree.data ?? []}
+              m={m}
+              onMove={move}
+            />
           ))}
         </ul>
       )}

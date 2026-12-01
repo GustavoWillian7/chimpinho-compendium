@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createNote, deleteNote, getNote, listNotes } from './api';
+import { createNote, deleteNote, getNote, listNotes, moveNote, type MoveNote } from './api';
 
 export const notesKey = (nodeId: string) => ['items', 'node', nodeId] as const;
 
@@ -16,5 +16,10 @@ export function useNoteMutations(nodeId: string) {
   return {
     create: useMutation({ mutationFn: (title: string) => createNote(nodeId, title), onSuccess }),
     remove: useMutation({ mutationFn: (id: string) => deleteNote(id), onSuccess }),
+    // Mover para outro tópico mexe em duas listas: invalida todas.
+    move: useMutation({
+      mutationFn: ({ id, to }: { id: string; to: MoveNote }) => moveNote(id, to),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ['items', 'node'] }),
+    }),
   };
 }

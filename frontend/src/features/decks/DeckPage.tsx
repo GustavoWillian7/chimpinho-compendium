@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import type { Card } from './api';
+import { FavoriteButton } from '../tags/FavoriteButton';
+import { TagEditor } from '../tags/TagEditor';
+import { useItemFavorite } from '../tags/useTags';
 import { formatInterval } from './interval';
 import { useCards, useDeck, useDeckMutations, useSummary } from './useDecks';
 
@@ -249,6 +252,7 @@ export function DeckPage() {
   const cards = useCards(id);
   const summary = useSummary();
   const m = useDeckMutations(id);
+  const favorite = useItemFavorite(id);
 
   if (deck.isPending) return <p className="text-gray">{t.loading}</p>;
   if (deck.isError || deck.data.type !== 'flashcard_deck') {
@@ -269,7 +273,17 @@ export function DeckPage() {
       <Link to={`/topics/${d.nodeId}`} className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.back}
       </Link>
-      <TitleEditor title={d.title} onSave={(title) => m.update.mutate({ title })} />
+      <div className="flex items-start gap-1">
+        <div className="min-w-0 flex-1">
+          <TitleEditor title={d.title} onSave={(title) => m.update.mutate({ title })} />
+        </div>
+        <FavoriteButton
+          favorite={d.favorite}
+          title={d.title}
+          onChange={(v) => favorite.mutateAsync(v)}
+        />
+      </div>
+      <TagEditor key={d.id} itemId={d.id} tags={d.tags} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-gray/30 py-3">
         <p className="text-gray">

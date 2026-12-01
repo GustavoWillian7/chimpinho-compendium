@@ -32,12 +32,12 @@
 - [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md`
 - [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md`
 
-**Onde paramos (2026-12-01):** Fase 1 fechada (exceto UI de anexos, que depende do R2 real) e todas as pendências pequenas feitas. Fase 2 em andamento: decks, flashcards (FSRS), revisão e eventos de atividade prontos (backend + frontend). Próximo recorte da Fase 2: tags e favoritos, depois checklists e links. Conferências em aberto no navegador: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; fluxo de decks e revisão.
+**Onde paramos (2026-12-01):** Fase 1 fechada (exceto UI de anexos, que depende do R2 real). Fase 2: decks/flashcards/revisão/eventos e tags/favoritos prontos. Próximo recorte: checklists e links. Conferências em aberto no navegador: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; decks e revisão; tags e favoritos.
 
 **Fase 2 — Estudo** (em andamento)
 - [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (não conferido no navegador)
 - [x] Registro de eventos de atividade (base da gamificação, ver Fase 4) — `card_reviewed` por enquanto
-- Tags e favoritos
+- [x] Tags e favoritos — ver `016-fase2-tags-favoritos.md` (não conferido no navegador)
 - Checklists e links
 
 **Fase 3 — Conforto e segurança**
@@ -73,7 +73,7 @@
 - Um tópico por área da vida (ex.: Xadrez, Japonês, Flauta, Trabalho); subtópicos só quando a área tiver partes distintas (ex.: Japonês → Vocabulário, Gramática, Kanji).
 - Começar raso: notas direto no tópico; criar subtópicos quando passar de ~10–15 notas misturadas. Máximo de 2 níveis; a busca cobre o resto.
 - Dividir por assunto, não por data; se precisar de data, pô-la no título da nota (`2026-11-23 Siciliana`). Títulos que funcionem na busca.
-- Tags e favoritos só na Fase 2; mover notas pela lista do tópico ainda é pendência da Fase 1.
+- Tags para cortes transversais (ex.: `JLPT`, `revisar`) e favoritos para o que se abre todo dia; mover notas pela lista do tópico.
 
 ## Persistência entre máquinas
 - Sem `DATABASE_URL`, o backend usa PGlite em `backend/.data` (ignorado pelo git): os dados persistem **só na máquina local**. Clonar o repositório em outra máquina começa com banco vazio e sem usuário.

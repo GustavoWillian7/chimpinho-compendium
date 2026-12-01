@@ -14,6 +14,8 @@ const deck: Deck = {
   position: 'a0',
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
+  favorite: false,
+  tags: [],
   settings: { newPerDay: 20 },
 };
 
@@ -42,6 +44,7 @@ function setup(cards: Card[], pending = { due: 2, new: 3 }) {
       if (method === 'GET') {
         if (url === '/api/v1/items/d1') return new Response(JSON.stringify(deck));
         if (url === '/api/v1/items/d1/cards') return new Response(JSON.stringify(cards));
+        if (url === '/api/v1/tags') return new Response('[]');
         if (url === '/api/v1/review/summary') {
           return new Response(
             JSON.stringify({

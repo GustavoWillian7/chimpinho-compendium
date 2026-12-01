@@ -27,6 +27,8 @@ const summary = (id: string, title: string): NoteSummary => ({
   position: 'V',
   createdAt: '2026-11-23T00:00:00Z',
   updatedAt: '2026-11-23T00:00:00Z',
+  favorite: false,
+  tags: [],
 });
 
 const notes = [summary('a', 'Hiragana'), summary('b', 'Katakana'), summary('c', 'Partículas')];

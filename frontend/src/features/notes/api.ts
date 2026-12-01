@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/react';
 import { api } from '../../lib/api';
+import type { TagRef } from '../tags/api';
 
 export type NoteSummary = {
   id: string;
@@ -7,6 +8,8 @@ export type NoteSummary = {
   type: 'note' | 'flashcard_deck';
   title: string;
   position: string;
+  favorite: boolean;
+  tags: TagRef[];
   createdAt: string;
   updatedAt: string;
 };

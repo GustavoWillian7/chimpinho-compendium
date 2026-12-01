@@ -8,6 +8,9 @@ import { useTree } from '../tree/useTree';
 import type { TopicNode } from '../tree/api';
 import type { MoveNote, NoteSummary } from './api';
 import { useNoteMutations, useNotes } from './useNotes';
+import { FavoriteButton } from '../tags/FavoriteButton';
+import { TagChips } from '../tags/TagChips';
+import { useNodeFavorite } from '../tags/useTags';
 
 type Mutations = ReturnType<typeof useNoteMutations>;
 
@@ -93,6 +96,11 @@ function NoteRow({
           to={itemPath(note)}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-3 font-sub text-lg font-semibold hover:text-yellow"
         >
+          {note.favorite && (
+            <span aria-label={t.tags.favorite} className="text-yellow">
+              ★
+            </span>
+          )}
           <span className="truncate">{note.title}</span>
           {note.type === 'flashcard_deck' && (
             <span className="shrink-0 rounded-panel border border-yellow/60 px-1.5 text-xs font-normal text-yellow uppercase">
@@ -140,6 +148,11 @@ function NoteRow({
           ✕
         </button>
       </div>
+      {note.tags.length > 0 && (
+        <div className="pb-2">
+          <TagChips tags={note.tags} />
+        </div>
+      )}
       {moving && (
         <MoveForm
           topics={topics}
@@ -161,6 +174,7 @@ export function TopicPage() {
   const tree = useTree();
   const notes = useNotes(nodeId);
   const m = useNoteMutations(nodeId);
+  const nodeFavorite = useNodeFavorite(nodeId);
   const [error, setError] = useState<string | null>(null);
   const node = tree.data ? findNode(tree.data, nodeId) : undefined;
 
@@ -193,9 +207,18 @@ export function TopicPage() {
         ← {t.notes.backToTopics}
       </Link>
       <div className="flex items-center justify-between gap-2">
-        <h1 className="font-topic text-4xl tracking-wide text-red uppercase">
-          {node?.title ?? ''}
-        </h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 className="font-topic text-4xl tracking-wide break-words text-red uppercase">
+            {node?.title ?? ''}
+          </h1>
+          {node && (
+            <FavoriteButton
+              favorite={node.favorite ?? false}
+              title={node.title}
+              onChange={(v) => nodeFavorite.mutateAsync(v)}
+            />
+          )}
+        </div>
         <div className="flex flex-wrap justify-end gap-2">
           <Button
             variant="ghost"

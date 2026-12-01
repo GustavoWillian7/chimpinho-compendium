@@ -11,9 +11,9 @@ export function useDebounced<T>(value: T, ms: number): T {
   return debounced;
 }
 
-export const useSearch = (q: string) =>
+export const useSearch = (q: string, tag = '') =>
   useQuery({
-    queryKey: ['search', q],
-    queryFn: () => searchItems(q),
-    enabled: q.length > 0,
+    queryKey: ['search', q, tag],
+    queryFn: () => searchItems(q, tag || undefined),
+    enabled: q.length > 0 || tag.length > 0,
   });

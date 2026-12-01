@@ -14,6 +14,8 @@ const note: Note = {
   position: 'V',
   createdAt: '2026-11-23T00:00:00Z',
   updatedAt: '2026-11-23T00:00:00Z',
+  favorite: false,
+  tags: [],
   content: {
     type: 'doc',
     content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Dó maior' }] }],
@@ -26,6 +28,7 @@ function mockApi() {
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET';
+      if (method === 'GET' && url === '/api/v1/tags') return new Response('[]');
       if (method === 'GET') return new Response(JSON.stringify(note));
       writes.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : {} });
       return new Response(JSON.stringify(note));

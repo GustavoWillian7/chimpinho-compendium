@@ -7,6 +7,9 @@ import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { updateNote, type Note } from './api';
 import { clearDraft, loadDraft, saveDraft } from './drafts';
+import { FavoriteButton } from '../tags/FavoriteButton';
+import { TagEditor } from '../tags/TagEditor';
+import { useItemFavorite } from '../tags/useTags';
 import { notesKey, useNote, useNoteMutations } from './useNotes';
 
 type Status = 'saved' | 'dirty' | 'saving' | 'error';
@@ -105,6 +108,7 @@ function NoteEditor({ note }: { note: Note }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const m = useNoteMutations(note.nodeId);
+  const favorite = useItemFavorite(note.id);
   // Rascunho que não chegou ao servidor (sessão expirada, falha de rede):
   // tem prioridade sobre a versão buscada e é reenviado ao abrir.
   const [draft] = useState(() => loadDraft(note.id));
@@ -187,13 +191,21 @@ function NoteEditor({ note }: { note: Note }) {
       <Link to={`/topics/${note.nodeId}`} className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.back}
       </Link>
-      <input
-        aria-label={t.notes.noteTitle}
-        value={title}
-        maxLength={255}
-        onChange={(e) => onTitle(e.target.value)}
-        className="min-h-11 w-full border-b border-gray/40 bg-transparent font-topic text-3xl tracking-wide text-red uppercase focus:border-yellow"
-      />
+      <div className="flex items-center gap-2">
+        <input
+          aria-label={t.notes.noteTitle}
+          value={title}
+          maxLength={255}
+          onChange={(e) => onTitle(e.target.value)}
+          className="min-h-11 min-w-0 flex-1 border-b border-gray/40 bg-transparent font-topic text-3xl tracking-wide text-red uppercase focus:border-yellow"
+        />
+        <FavoriteButton
+          favorite={note.favorite}
+          title={title}
+          onChange={(v) => favorite.mutateAsync(v)}
+        />
+      </div>
+      <TagEditor itemId={note.id} tags={note.tags} />
       {editor && <Toolbar editor={editor} />}
       <EditorContent editor={editor} className="note-editor font-text" />
       <div className="flex items-center justify-between gap-2">

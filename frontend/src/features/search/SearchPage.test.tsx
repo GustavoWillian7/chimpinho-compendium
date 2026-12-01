@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -69,6 +69,24 @@ describe('SearchPage', () => {
     expect(screen.getByText('maior').tagName).toBe('MARK');
     expect(link).toHaveTextContent('<b>x</b>');
     expect(urls.at(-1)).toBe('/api/v1/search?q=maior');
+  });
+
+  it('filtra por tag vinda da URL, sozinha ou com texto, e tira o filtro', async () => {
+    const urls = mockApi([
+      { ...hit, nodeArchived: false, snippet: 'texto', tags: [{ id: 't', name: 'teoria' }] },
+    ]);
+    renderPage('/search?tag=teoria');
+    const link = await screen.findByRole('link', { name: /Escalas/ });
+    expect(link).toHaveTextContent('#teoria');
+    expect(urls.at(-1)).toBe('/api/v1/search?tag=teoria');
+    expect(screen.getByText('#teoria', { selector: 'span.px-2' })).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Buscar nas notas'), 'maior');
+    await waitFor(() => expect(urls.at(-1)).toBe('/api/v1/search?q=maior&tag=teoria'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tirar o filtro de tag' }));
+    await waitFor(() => expect(urls.at(-1)).toBe('/api/v1/search?q=maior'));
+    expect(screen.queryByRole('button', { name: 'Tirar o filtro de tag' })).not.toBeInTheDocument();
   });
 
   it('mostra mensagem quando nada é encontrado', async () => {

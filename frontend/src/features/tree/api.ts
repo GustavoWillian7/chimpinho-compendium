@@ -7,6 +7,7 @@ export type TopicNode = {
   icon: string | null;
   color: string | null;
   position: string;
+  favorite?: boolean;
   children: TopicNode[];
 };
 

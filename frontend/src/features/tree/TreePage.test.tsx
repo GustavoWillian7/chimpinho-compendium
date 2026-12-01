@@ -18,7 +18,9 @@ const node = (id: string, title: string, children: TopicNode[] = []): TopicNode 
 
 const noSummary = { total: 0, decks: [] };
 
-function mockApi(tree: TopicNode[], summary: object = noSummary) {
+const noFavorites = { nodes: [], items: [] };
+
+function mockApi(tree: TopicNode[], summary: object = noSummary, favorites: object = noFavorites) {
   const writes: { method: string; url: string; body: unknown }[] = [];
   vi.stubGlobal(
     'fetch',
@@ -26,6 +28,9 @@ function mockApi(tree: TopicNode[], summary: object = noSummary) {
       const method = init?.method ?? 'GET';
       if (method === 'GET' && url === '/api/v1/review/summary') {
         return new Response(JSON.stringify(summary));
+      }
+      if (method === 'GET' && url === '/api/v1/favorites') {
+        return new Response(JSON.stringify(favorites));
       }
       if (method === 'GET') return new Response(JSON.stringify(tree));
       writes.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
@@ -54,6 +59,20 @@ describe('TreePage', () => {
     renderPage();
     expect(await screen.findByText('Nenhum tópico ainda. Crie o primeiro.')).toBeInTheDocument();
     expect(screen.queryByText('Cartas para hoje')).not.toBeInTheDocument();
+  });
+
+  it('mostra atalhos para favoritos', async () => {
+    mockApi([node('1', 'Japonês')], noSummary, {
+      nodes: [{ id: '1', title: 'Japonês' }],
+      items: [
+        { id: 'd1', nodeId: '1', type: 'flashcard_deck', title: 'Kana' },
+        { id: 'n1', nodeId: '1', type: 'note', title: 'Partículas' },
+      ],
+    });
+    renderPage();
+    const nav = await screen.findByRole('navigation', { name: 'Favoritos' });
+    const hrefs = [...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/topics/1', '/decks/d1', '/notes/n1']);
   });
 
   it('mostra "Cartas para hoje" quando há cartas pendentes', async () => {

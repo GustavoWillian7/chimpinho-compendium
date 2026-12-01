@@ -9,13 +9,21 @@ import { useDebounced, useSearch } from './useSearch';
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const [input, setInput] = useState(params.get('q') ?? '');
+  const tag = (params.get('tag') ?? '').trim().slice(0, 50);
   const q = useDebounced(input.trim(), 300).slice(0, 200);
-  const search = useSearch(q);
+  const search = useSearch(q, tag);
+  const active = q !== '' || tag !== '';
+
+  const updateParams = (next: { q: string; tag: string }) => {
+    const p: Record<string, string> = {};
+    if (next.q) p.q = next.q;
+    if (next.tag) p.tag = next.tag;
+    setParams(p, { replace: true });
+  };
 
   const onChange = (value: string) => {
     setInput(value);
-    const trimmed = value.trim();
-    setParams(trimmed ? { q: trimmed } : {}, { replace: true });
+    updateParams({ q: value.trim(), tag });
   };
 
   return (
@@ -29,16 +37,32 @@ export function SearchPage() {
         autoFocus
         onChange={(e) => onChange(e.target.value)}
       />
-      {q && search.isPending && <p className="text-gray">{t.loading}</p>}
+      {tag && (
+        <p className="flex items-center gap-2 text-gray">
+          {t.tags.filter}:
+          <span className="inline-flex min-h-8 items-center rounded-panel border border-yellow/60 text-sm text-yellow">
+            <span className="px-2">#{tag}</span>
+            <button
+              type="button"
+              aria-label={t.tags.clearFilter}
+              onClick={() => updateParams({ q: input.trim(), tag: '' })}
+              className="min-h-8 min-w-8 border-l border-yellow/60 hover:text-white"
+            >
+              ×
+            </button>
+          </span>
+        </p>
+      )}
+      {active && search.isPending && <p className="text-gray">{t.loading}</p>}
       {search.isError && (
         <p role="alert" className="text-yellow">
           {t.auth.generic}
         </p>
       )}
-      {q && search.data && search.data.length === 0 && (
+      {active && search.data && search.data.length === 0 && (
         <p className="font-text text-gray">{t.search.empty}</p>
       )}
-      {q && search.data && search.data.length > 0 && (
+      {active && search.data && search.data.length > 0 && (
         <ul className="border-y border-gray/30" aria-label={t.search.results}>
           {search.data.map((hit) => (
             <li key={hit.id} className="border-b border-gray/30 last:border-b-0">
@@ -48,6 +72,11 @@ export function SearchPage() {
                   {hit.nodeTitle}
                   {hit.nodeArchived && ` · ${t.search.archived}`}
                 </span>
+                {hit.tags && hit.tags.length > 0 && (
+                  <span className="text-sm text-gray">
+                    {hit.tags.map((tg) => `#${tg.name}`).join(' ')}
+                  </span>
+                )}
                 {hit.snippet && (
                   <span className="font-text text-gray">
                     {parseSnippet(hit.snippet).map((p, i) =>

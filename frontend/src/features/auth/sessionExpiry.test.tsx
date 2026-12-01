@@ -19,6 +19,8 @@ const note: Note = {
   position: 'V',
   createdAt: '2026-11-23T00:00:00Z',
   updatedAt: '2026-11-23T00:00:00Z',
+  favorite: false,
+  tags: [],
   content: { type: 'doc', content: [{ type: 'paragraph' }] },
 };
 const me = { id: 'u1', email: 'a@b.c', name: 'A' };
@@ -38,6 +40,7 @@ function setup() {
       }
       if (!server.loggedIn) return json({ error: 'unauthorized' }, 401);
       if (url === '/api/v1/me') return json(me);
+      if (url === '/api/v1/tags') return json([]);
       if (method === 'PATCH') {
         patches.push(JSON.parse(String(init?.body)));
         return json(note);

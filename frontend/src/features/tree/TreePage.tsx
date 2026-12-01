@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { TodayPanel } from '../decks/TodayPanel';
+import { FavoritesPanel } from '../tags/FavoritesPanel';
 import type { TopicNode } from './api';
 import { useTree, useTreeMutations } from './useTree';
 
@@ -143,6 +144,7 @@ export function TreePage() {
   return (
     <section className="flex flex-col gap-4">
       <TodayPanel />
+      <FavoritesPanel />
       <div className="flex items-center justify-between">
         <h1 className="font-topic text-4xl tracking-wide text-red uppercase">{t.tree.title}</h1>
         <Button onClick={() => setAdding(true)}>{t.tree.newTopic}</Button>

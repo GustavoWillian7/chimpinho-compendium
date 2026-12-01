@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { updateNote, type Note } from './api';
+import { clearDraft, loadDraft, saveDraft } from './drafts';
 import { notesKey, useNote, useNoteMutations } from './useNotes';
 
 type Status = 'saved' | 'dirty' | 'saving' | 'error';
@@ -104,9 +105,12 @@ function NoteEditor({ note }: { note: Note }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const m = useNoteMutations(note.nodeId);
-  const [title, setTitle] = useState(note.title);
-  const [status, setStatus] = useState<Status>('saved');
-  const pending = useRef<Patch>({});
+  // Rascunho que não chegou ao servidor (sessão expirada, falha de rede):
+  // tem prioridade sobre a versão buscada e é reenviado ao abrir.
+  const [draft] = useState(() => loadDraft(note.id));
+  const [title, setTitle] = useState(draft?.title ?? note.title);
+  const [status, setStatus] = useState<Status>(draft ? 'dirty' : 'saved');
+  const pending = useRef<Patch>(draft ?? {});
   const timer = useRef<number | undefined>(undefined);
 
   const flush = useCallback(async () => {
@@ -117,10 +121,14 @@ function NoteEditor({ note }: { note: Note }) {
     setStatus('saving');
     try {
       await updateNote(note.id, patch);
-      if (Object.keys(pending.current).length === 0) setStatus('saved');
+      if (Object.keys(pending.current).length === 0) {
+        clearDraft(note.id);
+        setStatus('saved');
+      }
       void qc.invalidateQueries({ queryKey: notesKey(note.nodeId) });
     } catch {
       pending.current = { ...patch, ...pending.current };
+      saveDraft(note.id, pending.current);
       setStatus('error');
     }
   }, [note.id, note.nodeId, qc]);
@@ -128,19 +136,25 @@ function NoteEditor({ note }: { note: Note }) {
   const schedule = useCallback(
     (patch: Patch) => {
       pending.current = { ...pending.current, ...patch };
+      saveDraft(note.id, pending.current);
       setStatus('dirty');
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), SAVE_DELAY_MS);
     },
-    [flush],
+    [flush, note.id],
   );
 
-  // Ao sair da página, grava o que ainda estiver pendente.
-  useEffect(() => () => void flush(), [flush]);
+  // Ao abrir com rascunho, reenvia já; ao sair da página, grava o pendente.
+  useEffect(() => {
+    if (Object.keys(pending.current).length > 0) {
+      timer.current = window.setTimeout(() => void flush(), 0);
+    }
+    return () => void flush();
+  }, [flush]);
 
   const editor = useEditor({
     extensions: [StarterKit],
-    content: note.content,
+    content: draft?.content ?? note.content,
     editorProps: {
       attributes: { 'aria-label': t.notes.editor, role: 'textbox', 'aria-multiline': 'true' },
     },
@@ -156,6 +170,7 @@ function NoteEditor({ note }: { note: Note }) {
   const remove = () => {
     if (!window.confirm(t.notes.confirmDelete(title))) return;
     pending.current = {};
+    clearDraft(note.id);
     window.clearTimeout(timer.current);
     m.remove.mutate(note.id, { onSuccess: () => navigate(`/topics/${note.nodeId}`) });
   };

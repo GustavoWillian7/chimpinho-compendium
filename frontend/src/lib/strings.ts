@@ -14,6 +14,7 @@ export const t = {
     invalidCode: 'Código inválido.',
     tooMany: 'Muitas tentativas. Aguarde um pouco.',
     generic: 'Algo deu errado. Tente de novo.',
+    expired: 'Sua sessão expirou. Entre de novo para continuar; o que não foi salvo será enviado.',
   },
   nav: { topics: 'Tópicos', search: 'Busca' },
   search: {

@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { ApiError } from '../../lib/api';
 import { t } from '../../lib/strings';
 import { signIn, verifyTotp } from './api';
-import { sessionKey, useSession } from './useSession';
+import { clearSessionExpired, isSessionExpired, sessionKey, useSession } from './useSession';
 
 function messageFor(e: unknown, fallback: string) {
   if (e instanceof ApiError && e.status === 429) return t.auth.tooMany;
@@ -23,8 +23,15 @@ export function LoginPage() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const location = useLocation();
+  const from = (location.state as { from?: unknown } | null)?.from;
+  // Só caminhos internos (evita "//outro-site").
+  const target = typeof from === 'string' && /^\/(?!\/)/.test(from) ? from : '/';
 
-  if (session.data) return <Navigate to="/" replace />;
+  if (session.data) {
+    clearSessionExpired();
+    return <Navigate to={target} replace />;
+  }
 
   async function run(action: () => Promise<void>, fallback: string) {
     setBusy(true);
@@ -58,6 +65,11 @@ export function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
       <h1 className="font-topic text-5xl tracking-wide text-red uppercase">{t.appName}</h1>
+      {isSessionExpired() && (
+        <p role="status" className="text-yellow">
+          {t.auth.expired}
+        </p>
+      )}
       {step === 'credentials' ? (
         <form onSubmit={onCredentials} className="flex flex-col gap-4">
           <Field

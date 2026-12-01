@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { NavLink, Navigate, Outlet } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { signOut } from '../features/auth/api';
 import { sessionKey, useSession } from '../features/auth/useSession';
@@ -13,9 +13,14 @@ const tabs = [
 export function Shell() {
   const qc = useQueryClient();
   const session = useSession();
+  const location = useLocation();
 
   if (session.isPending) return <p className="p-6 text-gray">{t.loading}</p>;
-  if (!session.data) return <Navigate to="/login" replace />;
+  if (!session.data) {
+    // Guarda onde estava, para voltar depois do login.
+    const from = location.pathname + location.search;
+    return <Navigate to="/login" replace state={{ from }} />;
+  }
 
   const logout = async () => {
     await signOut();

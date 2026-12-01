@@ -20,5 +20,5 @@ Ligar o frontend ao módulo `items` (004): listar notas de um tópico, criar, ed
 - Autosave do **conteúdo** sem teste automatizado (o jsdom não simula bem a digitação no ProseMirror); só validado à mão.
 - Bundle acima de 500 kB por causa do Tiptap: avaliar import dinâmico.
 - ~~Se o salvamento falhar e o usuário sair da página, o pendente se perde~~ — agora fica como rascunho no `sessionStorage`, ver `011-fase1-sessao-expirada.md`.
-- Mover/reordenar notas e apagar pela lista do tópico.
+- ~~Mover/reordenar notas e apagar pela lista do tópico~~ — feito, ver `013-fase1-acoes-notas.md`.
 - Anexos no editor (depende do R2 real), busca na UI, PWA.

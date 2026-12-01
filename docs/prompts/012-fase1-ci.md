@@ -17,9 +17,8 @@ Rodar as verificações automaticamente a cada push na `main` e em pull requests
 
 ## Resultado
 - Local: backend `typecheck` + 67 testes; frontend `lint`, `typecheck`, 15 testes e `build` passam.
-- **CI ainda não rodou no GitHub** (depende do push).
+- Primeira execução no GitHub (commit `d1663f0`): **sucesso** nos dois jobs.
 
 ## Pendências
-- Conferir a primeira execução no GitHub (aba Actions).
 - `npm audit` na CI (regra 17 de segurança): adiado, porque as 4 *moderate* conhecidas do `drizzle-kit` (só dev) quebrariam o job; avaliar `npm audit --omit=dev`.
 - ESLint no backend.

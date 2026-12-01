@@ -77,7 +77,9 @@ describe('sessão expirada no meio do uso', () => {
     server.loggedIn = false; // a sessão expira enquanto a nota está aberta
     await userEvent.type(input, ' maiores');
 
-    expect(await screen.findByText(/Sua sessão expirou/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Sua sessão expirou/, {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
     expect(loadDraft('n1')).toMatchObject({ title: 'Escalas maiores' });
     expect(patches).toHaveLength(0);
 

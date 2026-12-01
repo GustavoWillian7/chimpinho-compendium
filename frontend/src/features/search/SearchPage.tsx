@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { Field } from '../../components/Field';
 import { t } from '../../lib/strings';
+import { itemPath } from '../../lib/paths';
 import { parseSnippet } from './snippet';
 import { useDebounced, useSearch } from './useSearch';
 
@@ -41,7 +42,7 @@ export function SearchPage() {
         <ul className="border-y border-gray/30" aria-label={t.search.results}>
           {search.data.map((hit) => (
             <li key={hit.id} className="border-b border-gray/30 last:border-b-0">
-              <Link to={`/notes/${hit.id}`} className="flex min-h-11 flex-col gap-1 py-3">
+              <Link to={itemPath(hit)} className="flex min-h-11 flex-col gap-1 py-3">
                 <span className="font-sub text-lg font-semibold">{hit.title}</span>
                 <span className="text-sm text-gray">
                   {hit.nodeTitle}

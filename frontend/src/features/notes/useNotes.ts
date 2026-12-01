@@ -14,7 +14,11 @@ export function useNoteMutations(nodeId: string) {
   const qc = useQueryClient();
   const onSuccess = () => qc.invalidateQueries({ queryKey: notesKey(nodeId) });
   return {
-    create: useMutation({ mutationFn: (title: string) => createNote(nodeId, title), onSuccess }),
+    create: useMutation({
+      mutationFn: (v: { title: string; type?: 'note' | 'flashcard_deck' }) =>
+        createNote(nodeId, v.title, v.type),
+      onSuccess,
+    }),
     remove: useMutation({ mutationFn: (id: string) => deleteNote(id), onSuccess }),
     // Mover para outro tópico mexe em duas listas: invalida todas.
     move: useMutation({

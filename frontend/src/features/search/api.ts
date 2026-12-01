@@ -5,7 +5,7 @@ export type SearchHit = {
   nodeId: string;
   nodeTitle: string;
   nodeArchived: boolean;
-  type: 'note';
+  type: 'note' | 'flashcard_deck';
   title: string;
   snippet: string;
   updatedAt: string;

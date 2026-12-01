@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { ApiError } from '../../lib/api';
+import { itemPath } from '../../lib/paths';
 import { t } from '../../lib/strings';
 import { useTree } from '../tree/useTree';
 import type { TopicNode } from '../tree/api';
@@ -89,10 +90,15 @@ function NoteRow({
     <li className="border-b border-gray/30 last:border-b-0">
       <div className="flex items-center">
         <Link
-          to={`/notes/${note.id}`}
-          className="min-h-11 flex-1 truncate py-3 font-sub text-lg font-semibold hover:text-yellow"
+          to={itemPath(note)}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-3 font-sub text-lg font-semibold hover:text-yellow"
         >
-          {note.title}
+          <span className="truncate">{note.title}</span>
+          {note.type === 'flashcard_deck' && (
+            <span className="shrink-0 rounded-panel border border-yellow/60 px-1.5 text-xs font-normal text-yellow uppercase">
+              {t.decks.deck}
+            </span>
+          )}
         </Link>
         <button
           type="button"
@@ -158,10 +164,11 @@ export function TopicPage() {
   const [error, setError] = useState<string | null>(null);
   const node = tree.data ? findNode(tree.data, nodeId) : undefined;
 
-  const create = () =>
-    m.create.mutate(t.notes.untitled, {
-      onSuccess: (note) => navigate(`/notes/${note.id}`),
-    });
+  const create = (type: 'note' | 'flashcard_deck') =>
+    m.create.mutate(
+      { title: type === 'note' ? t.notes.untitled : t.decks.untitled, type },
+      { onSuccess: (item) => navigate(itemPath(item)) },
+    );
 
   const move = (id: string, to: MoveNote) => {
     setError(null);
@@ -189,9 +196,18 @@ export function TopicPage() {
         <h1 className="font-topic text-4xl tracking-wide text-red uppercase">
           {node?.title ?? ''}
         </h1>
-        <Button onClick={create} disabled={m.create.isPending}>
-          {t.notes.newNote}
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            variant="ghost"
+            onClick={() => create('flashcard_deck')}
+            disabled={m.create.isPending}
+          >
+            {t.decks.newDeck}
+          </Button>
+          <Button onClick={() => create('note')} disabled={m.create.isPending}>
+            {t.notes.newNote}
+          </Button>
+        </div>
       </div>
       {notes.isPending && <p className="text-gray">{t.loading}</p>}
       {(notes.isError || error || m.remove.isError) && (

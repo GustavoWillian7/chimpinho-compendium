@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { EditorContent, useEditor, type Editor, type JSONContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { updateNote, type Note } from './api';
@@ -213,5 +213,7 @@ export function NotePage() {
   const note = useNote(id);
   if (note.isPending) return <p className="text-gray">{t.loading}</p>;
   if (note.isError) return <p className="text-gray">{t.notes.notFound}</p>;
+  if (note.data.type === 'flashcard_deck')
+    return <Navigate to={`/decks/${note.data.id}`} replace />;
   return <NoteEditor key={note.data.id} note={note.data} />;
 }

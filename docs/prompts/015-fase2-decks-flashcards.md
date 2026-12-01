@@ -77,3 +77,20 @@ Tags/favoritos e checklists/links ficam para recortes seguintes da Fase 2.
 - "Novas estudadas hoje" é contado pelos eventos (`stateBefore = 0` desde o início do dia de estudo), não por contador.
 - O serviço aceita um relógio injetável (`buildApp(..., { clock })`) para os testes de agendamento e virada do dia.
 - **83 testes** no backend (16 novos: `cards.spec.ts` e `study-day.spec.ts`), `typecheck` limpo.
+
+## Resultado — frontend (2026-12-01)
+- `features/decks/`: `DeckPage` (`/decks/:id`), `ReviewPage` (`/review`, `?deckId=` opcional), `TodayPanel` (na tela inicial), `timezone.ts`, `interval.ts`.
+- **Lista do tópico:** botão "Novo deck" ao lado de "Nova nota"; decks aparecem com o selo "DECK" e abrem a página do deck (`lib/paths.ts` decide o link pelo tipo; vale também para a busca). Um deck aberto por `/notes/:id` redireciona para `/decks/:id`.
+- **Página do deck:** renomear, contador de cartas, botão "Revisar (N)" com o pendente de hoje, formulário frente/verso que limpa e volta o foco para a frente após adicionar (para emendar cartas), lista com estado ("nova", "revisão · próxima em 4 d"), editar/apagar carta, "Cartas novas por dia" e apagar deck.
+- **Revisão:** frente → "Mostrar resposta" → 4 botões com o próximo intervalo ("10 min", "4 d"). Atalhos: espaço/Enter revela, 1–4 respondem. O tempo de resposta (`elapsedMs`) é medido do momento em que a carta aparece. Quando a fila local acaba, busca de novo (cartas erradas voltam no fim); sem cartas, tela de encerramento com o total revisado.
+- **Fuso:** o `Shell` manda o fuso do navegador para `/preferences` uma vez por carregamento, se for diferente.
+- Formulário de edição de carta tem rótulos próprios ("Frente (editando)", "Salvar carta") para não duplicar os do formulário de criação na mesma tela.
+- `lint`, `typecheck`, `build` e **43 testes** passam (21 novos: revisão, página do deck, intervalos e painel "Cartas para hoje"). JS inicial: 314 kB (100 kB gzip).
+- **Não verificado no navegador.** A migração `0005` roda sozinha no próximo `npm run dev` do backend, sobre o banco local.
+
+## Pendências
+- Conferir no navegador (desktop e mobile 360): fluxo deck → cartas → revisão, atalhos, alvo de toque dos botões de resposta.
+- Wireframe da aba "Cartas" (pendente desde a Fase 0): a tela foi feita direto no código; revisar o visual junto com o estilo RDR2 da Fase 4.
+- Desfazer a última resposta na revisão.
+- Importar cartas (CSV/Anki) e cartas com imagem/áudio (dependem do R2).
+- `npm audit --omit=dev` ainda lista o `drizzle-kit` (está em `devDependencies`; investigar por que aparece).

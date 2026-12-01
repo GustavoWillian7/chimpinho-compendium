@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { LoginPage } from '../features/auth/LoginPage';
+import { DeckPage } from '../features/decks/DeckPage';
+import { ReviewPage } from '../features/decks/ReviewPage';
 import { expireSession } from '../features/auth/useSession';
 import { setUnauthorizedHandler } from '../lib/api';
 import { lazyPage } from '../lib/lazy-page';
@@ -24,6 +26,8 @@ const router = createBrowserRouter([
       { index: true, element: <TreePage /> },
       { path: 'topics/:nodeId', element: <TopicPage /> },
       { path: 'search', element: <SearchPage /> },
+      { path: 'decks/:id', element: <DeckPage /> },
+      { path: 'review', element: <ReviewPage /> },
       // O editor (Tiptap/ProseMirror) é a maior parte do bundle: só carrega ao abrir uma nota.
       {
         path: 'notes/:id',

@@ -32,11 +32,11 @@
 - [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md`
 - [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md`
 
-**Onde paramos (2026-12-01):** Fase 1 fechada, exceto a UI de anexos (depende do R2 real). Ordem combinada: (1) pendências pequenas da Fase 1 — ~~401 no meio do uso~~, ~~CI~~, ~~mover/apagar notas pela lista do tópico~~, ~~bundle do Tiptap~~ (todas feitas); (2) Fase 2 (decks, flashcards, eventos de atividade); (3) configurar R2 e fazer a UI de anexos quando precisar. Conferências em aberto: PWA offline e mobile; sessão expirada, ações nas notas e carregamento do editor no navegador. **Próximo passo: Fase 2.**
+**Onde paramos (2026-12-01):** Fase 1 fechada (exceto UI de anexos, que depende do R2 real) e todas as pendências pequenas feitas. Fase 2 em andamento: decks, flashcards (FSRS), revisão e eventos de atividade prontos (backend + frontend). Próximo recorte da Fase 2: tags e favoritos, depois checklists e links. Conferências em aberto no navegador: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; fluxo de decks e revisão.
 
-**Fase 2 — Estudo**
-- Decks e flashcards com repetição espaçada
-- Registro de eventos de atividade (base da gamificação, ver Fase 4)
+**Fase 2 — Estudo** (em andamento)
+- [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (não conferido no navegador)
+- [x] Registro de eventos de atividade (base da gamificação, ver Fase 4) — `card_reviewed` por enquanto
 - Tags e favoritos
 - Checklists e links
 

@@ -16,12 +16,17 @@ const node = (id: string, title: string, children: TopicNode[] = []): TopicNode 
   children,
 });
 
-function mockApi(tree: TopicNode[]) {
+const noSummary = { total: 0, decks: [] };
+
+function mockApi(tree: TopicNode[], summary: object = noSummary) {
   const writes: { method: string; url: string; body: unknown }[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET';
+      if (method === 'GET' && url === '/api/v1/review/summary') {
+        return new Response(JSON.stringify(summary));
+      }
       if (method === 'GET') return new Response(JSON.stringify(tree));
       writes.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       return new Response(JSON.stringify({}), { status: method === 'POST' ? 201 : 200 });
@@ -48,6 +53,22 @@ describe('TreePage', () => {
     mockApi([]);
     renderPage();
     expect(await screen.findByText('Nenhum tópico ainda. Crie o primeiro.')).toBeInTheDocument();
+    expect(screen.queryByText('Cartas para hoje')).not.toBeInTheDocument();
+  });
+
+  it('mostra "Cartas para hoje" quando há cartas pendentes', async () => {
+    mockApi([node('1', 'Japonês')], {
+      total: 18,
+      decks: [
+        { deckId: 'd1', nodeId: '1', title: 'Kana', due: 10, new: 5 },
+        { deckId: 'd2', nodeId: '1', title: 'Kanji', due: 3, new: 0 },
+      ],
+    });
+    renderPage();
+    expect(await screen.findByText('Cartas para hoje')).toBeInTheDocument();
+    expect(screen.getByText('18')).toBeInTheDocument();
+    expect(screen.getByText('em 2 decks')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Revisar tudo' })).toHaveAttribute('href', '/review');
   });
 
   it('renderiza a hierarquia e recolhe subtópicos', async () => {

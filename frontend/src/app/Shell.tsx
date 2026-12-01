@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { signOut } from '../features/auth/api';
+import { syncTimezone } from '../features/decks/timezone';
 import { sessionKey, useSession } from '../features/auth/useSession';
 import { t } from '../lib/strings';
 
@@ -14,6 +16,11 @@ export function Shell() {
   const qc = useQueryClient();
   const session = useSession();
   const location = useLocation();
+  const loggedIn = Boolean(session.data);
+
+  useEffect(() => {
+    if (loggedIn) void syncTimezone();
+  }, [loggedIn]);
 
   if (session.isPending) return <p className="p-6 text-gray">{t.loading}</p>;
   if (!session.data) {

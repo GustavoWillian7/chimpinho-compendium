@@ -1,7 +1,7 @@
 # Regras — UI
 
 1. Tema escuro como padrão; fundo preto/quase preto, painéis com textura sutil e bordas finas em cinza.
-2. Tipografia (ver `docs/design/tokens.md`): **Anton** só em títulos de tópico; **Source Sans 3** em subtópicos, menus e rótulos; **Roboto Slab 600** em textos.
+2. Tipografia (ver `docs/design/tokens.md`): **Anton** só em títulos de tópico e de modal; **Source Sans 3** em subtópicos, menus e rótulos; **Roboto Slab 600** em textos.
 3. Vermelho = ação/destaque principal e títulos grandes. Amarelo = foco, seleção e progresso. Nunca vermelho em corpo de texto pequeno.
 4. Contraste mínimo WCAG AA em todo texto. Validar cada combinação nova.
 5. Padrões inspirados em RDR2:

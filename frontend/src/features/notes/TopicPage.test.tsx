@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -118,16 +118,20 @@ describe('TopicPage — ações nas notas', () => {
 
   it('apaga com confirmação', async () => {
     const writes = setup();
-    const confirm = vi.spyOn(window, 'confirm');
+    const del = await screen.findByRole('button', { name: 'Apagar nota: Katakana' });
 
-    confirm.mockReturnValueOnce(false);
-    await userEvent.click(await screen.findByRole('button', { name: 'Apagar nota: Katakana' }));
+    // Esc cancela.
+    await userEvent.click(del);
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('A nota “Katakana” será apagada.');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(writes).toHaveLength(0);
 
-    confirm.mockReturnValueOnce(true);
-    await userEvent.click(screen.getByRole('button', { name: 'Apagar nota: Katakana' }));
+    await userEvent.click(del);
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Apagar' }),
+    );
     await waitFor(() => expect(writes).toEqual([{ method: 'DELETE', url: '/api/v1/items/b' }]));
-    confirm.mockRestore();
   });
 });
 

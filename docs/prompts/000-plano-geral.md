@@ -27,22 +27,23 @@
 - [x] Busca na UI — ver `009-fase1-frontend-busca.md` (conferida no navegador pelo dono, 2026-11-24)
 - [x] PWA instalável — ver `010-fase1-pwa.md` (opção "Instalar" aparece no desktop, 2026-11-24; Cache Storage sem /api/ conferido; offline e mobile não testados)
 
-- [x] Sessão expirada no meio do uso (volta ao login, rascunho da nota preservado) — ver `011-fase1-sessao-expirada.md` (não conferido no navegador)
+- [x] Sessão expirada no meio do uso (volta ao login, rascunho da nota preservado) — ver `011-fase1-sessao-expirada.md` (conferido no desktop, 2026-12-01)
 - [x] CI (GitHub Actions: backend e frontend) — ver `012-fase1-ci.md` (primeira execução no GitHub passou, 2026-12-01)
-- [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md`
-- [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md`
+- [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md` (conferido no desktop, 2026-12-01)
+- [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md` (conferido no desktop, 2026-12-01)
 
-**Onde paramos (2026-12-01):** trabalho **pausado** pelo dono após fechar a Fase 2; tudo publicado na `main`.
+**Onde paramos (2026-12-01):** Fase 2 fechada e conferida no desktop pelo dono; tudo na `main`.
 - Fase 1 fechada (exceto UI de anexos, que depende de configurar o bucket R2 real).
-- Fase 2 concluída no código: decks/flashcards/revisão/eventos (015), tags/favoritos (016) e checklists/links (017).
-- **Nenhuma conferência no navegador foi feita ainda.** Em aberto: PWA offline e mobile; sessão expirada; ações nas notas; carregamento do editor; decks e revisão; tags e favoritos; checklists e links. Vale fazer antes de começar a próxima fase, para corrigir o que aparecer.
+- Conferência no desktop (2026-12-01): tudo ok; o único bug (estrela da nota) foi corrigido na 018, que também trocou o `window.confirm` por um modal no estilo RDR2.
+- **Falta conferir:** o modal novo (018); mobile (360 px, toque) e PWA offline (precisa de `build` + `preview`).
 - **Ao retomar:** decidir entre a Fase 3 (conforto e segurança) e a Fase 4 (gamificação; os eventos `card_reviewed` e `checklist_completed` já estão sendo gravados). Pendências pequenas de cada etapa estão na seção "Pendências" de cada `NNN-*.md`.
 
-**Fase 2 — Estudo** (concluída no código, falta conferir no navegador)
-- [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (não conferido no navegador)
+**Fase 2 — Estudo** (concluída; conferida no desktop, falta mobile)
+- [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (conferido no desktop, 2026-12-01)
 - [x] Registro de eventos de atividade (base da gamificação, ver Fase 4) — `card_reviewed` por enquanto
-- [x] Tags e favoritos — ver `016-fase2-tags-favoritos.md` (não conferido no navegador)
-- [x] Checklists e links — ver `017-fase2-checklists-links.md` (não conferido no navegador)
+- [x] Tags e favoritos — ver `016-fase2-tags-favoritos.md` (conferido no desktop; bug da estrela na nota corrigido na 018)
+- [x] Checklists e links — ver `017-fase2-checklists-links.md` (conferido no desktop, 2026-12-01)
+- [x] Modal de confirmação no estilo RDR2 no lugar do `window.confirm` — ver `018-conferencia-desktop-e-modal.md` (não conferido no navegador)
 
 **Fase 3 — Conforto e segurança**
 - Roda de criação rápida

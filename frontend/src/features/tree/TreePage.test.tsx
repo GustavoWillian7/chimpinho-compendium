@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -122,16 +122,19 @@ describe('TreePage', () => {
 
   it('só apaga depois de confirmar', async () => {
     const writes = mockApi([node('1', 'Música')]);
-    const confirm = vi
-      .spyOn(window, 'confirm')
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(true);
     renderPage();
     const del = await screen.findByRole('button', { name: 'Apagar: Música' });
     await userEvent.click(del);
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }),
+    );
     expect(writes).toHaveLength(0);
     await userEvent.click(del);
-    expect(writes[0]).toMatchObject({ method: 'DELETE', url: '/api/v1/nodes/1' });
-    confirm.mockRestore();
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Apagar' }),
+    );
+    await waitFor(() =>
+      expect(writes[0]).toMatchObject({ method: 'DELETE', url: '/api/v1/nodes/1' }),
+    );
   });
 });

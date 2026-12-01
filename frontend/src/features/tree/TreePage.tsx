@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { t } from '../../lib/strings';
 import { TodayPanel } from '../decks/TodayPanel';
 import { FavoritesPanel } from '../tags/FavoritesPanel';
@@ -45,12 +46,14 @@ function TitleForm({
 function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutations }) {
   const [open, setOpen] = useState(true);
   const [mode, setMode] = useState<'idle' | 'rename' | 'child'>('idle');
+  const { confirm, dialog } = useConfirm();
   const hasChildren = node.children.length > 0;
   const titleClass =
     depth === 0 ? 'font-topic text-2xl tracking-wide uppercase' : 'font-sub text-lg font-semibold';
 
   return (
     <li>
+      {dialog}
       <div className="flex items-center gap-1" style={{ paddingLeft: depth * 16 }}>
         {hasChildren ? (
           <button
@@ -105,8 +108,8 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
             <button
               type="button"
               aria-label={`${t.tree.delete}: ${node.title}`}
-              onClick={() => {
-                if (window.confirm(t.tree.confirmDelete(node.title))) m.remove.mutate(node.id);
+              onClick={async () => {
+                if (await confirm(t.tree.confirmDelete(node.title))) m.remove.mutate(node.id);
               }}
               className="min-h-11 min-w-11 text-gray hover:text-white"
             >

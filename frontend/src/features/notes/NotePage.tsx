@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { itemPath } from '../../lib/paths';
 import { t } from '../../lib/strings';
 import { updateNote, type Note } from './api';
@@ -110,6 +111,7 @@ function NoteEditor({ note }: { note: Note }) {
   const qc = useQueryClient();
   const m = useNoteMutations(note.nodeId);
   const favorite = useItemFavorite(note.id);
+  const { confirm, dialog } = useConfirm();
   // Rascunho que não chegou ao servidor (sessão expirada, falha de rede):
   // tem prioridade sobre a versão buscada e é reenviado ao abrir.
   const [draft] = useState(() => loadDraft(note.id));
@@ -172,8 +174,8 @@ function NoteEditor({ note }: { note: Note }) {
     if (value.trim()) schedule({ title: value.trim() });
   };
 
-  const remove = () => {
-    if (!window.confirm(t.notes.confirmDelete(title))) return;
+  const remove = async () => {
+    if (!(await confirm(t.notes.confirmDelete(title)))) return;
     pending.current = {};
     clearDraft(note.id);
     window.clearTimeout(timer.current);
@@ -189,6 +191,7 @@ function NoteEditor({ note }: { note: Note }) {
 
   return (
     <section className="flex flex-col gap-4">
+      {dialog}
       <Link to={`/topics/${note.nodeId}`} className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.back}
       </Link>
@@ -213,7 +216,7 @@ function NoteEditor({ note }: { note: Note }) {
         <p role="status" className={status === 'error' ? 'text-yellow' : 'text-gray'}>
           {statusText}
         </p>
-        <Button variant="ghost" onClick={remove}>
+        <Button variant="ghost" onClick={() => void remove()}>
           {t.notes.delete}
         </Button>
       </div>

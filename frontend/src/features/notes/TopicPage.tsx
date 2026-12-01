@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { ApiError } from '../../lib/api';
 import { inputClass } from '../../components/TitleEditor';
 import { itemPath, type ItemType } from '../../lib/paths';
@@ -167,10 +168,12 @@ function NoteRow({
   onMove: (id: string, to: MoveNote) => void;
 }) {
   const [moving, setMoving] = useState(false);
+  const { confirm, dialog } = useConfirm();
   const busy = m.move.isPending || m.remove.isPending;
 
   return (
     <li className="border-b border-gray/30 last:border-b-0">
+      {dialog}
       <div className="flex items-center">
         <Link
           to={itemPath(note)}
@@ -238,8 +241,8 @@ function NoteRow({
           type="button"
           aria-label={`${t.notes.delete}: ${note.title}`}
           disabled={busy}
-          onClick={() => {
-            if (window.confirm(t.notes.confirmDelete(note.title))) m.remove.mutate(note.id);
+          onClick={async () => {
+            if (await confirm(t.notes.confirmDelete(note.title))) m.remove.mutate(note.id);
           }}
           className="min-h-11 min-w-11 text-gray hover:text-white disabled:opacity-30"
         >

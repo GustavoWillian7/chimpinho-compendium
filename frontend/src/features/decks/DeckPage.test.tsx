@@ -128,8 +128,10 @@ describe('DeckPage', () => {
       }),
     );
 
-    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
     await userEvent.click(await screen.findByRole('button', { name: 'Apagar carta: か' }));
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveTextContent('A carta “か” será apagada.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Apagar' }));
     await waitFor(() => expect(writes[1]).toEqual({ method: 'DELETE', url: '/api/v1/cards/c1' }));
   });
 
@@ -164,8 +166,10 @@ describe('DeckPage', () => {
 
   it('apaga o deck e volta ao tópico', async () => {
     const writes = setup([]);
-    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
     await userEvent.click(await screen.findByRole('button', { name: 'Apagar deck' }));
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Apagar' }),
+    );
     expect(await screen.findByText('página do tópico')).toBeInTheDocument();
     expect(writes).toEqual([{ method: 'DELETE', url: '/api/v1/items/d1' }]);
   });

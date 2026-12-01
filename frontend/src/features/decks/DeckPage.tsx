@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { inputClass, TitleEditor } from '../../components/TitleEditor';
 import { t } from '../../lib/strings';
 import type { Card } from './api';
@@ -111,6 +112,7 @@ function stateLabel(card: Card) {
 
 function CardRow({ card, m }: { card: Card; m: Mutations }) {
   const [editing, setEditing] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   if (editing) {
     return (
@@ -132,6 +134,7 @@ function CardRow({ card, m }: { card: Card; m: Mutations }) {
 
   return (
     <li className="flex items-start gap-1 border-b border-gray/30 py-2 last:border-b-0">
+      {dialog}
       <div className="min-w-0 flex-1 py-1">
         <p className="font-sub text-lg font-semibold break-words whitespace-pre-wrap">
           {card.front}
@@ -151,8 +154,8 @@ function CardRow({ card, m }: { card: Card; m: Mutations }) {
         type="button"
         aria-label={`${t.decks.deleteCard}: ${card.front}`}
         disabled={m.removeCard.isPending}
-        onClick={() => {
-          if (window.confirm(t.decks.confirmDeleteCard)) m.removeCard.mutate(card.id);
+        onClick={async () => {
+          if (await confirm(t.decks.confirmDeleteCard(card.front))) m.removeCard.mutate(card.id);
         }}
         className="min-h-11 min-w-11 text-gray hover:text-white disabled:opacity-30"
       >
@@ -201,6 +204,7 @@ export function DeckPage() {
   const summary = useSummary();
   const m = useDeckMutations(id);
   const favorite = useItemFavorite(id);
+  const { confirm, dialog } = useConfirm();
 
   if (deck.isPending) return <p className="text-gray">{t.loading}</p>;
   if (deck.isError || deck.data.type !== 'flashcard_deck') {
@@ -211,13 +215,14 @@ export function DeckPage() {
   const today = summary.data?.decks.find((s) => s.deckId === id);
   const pending = today ? today.due + today.new : 0;
 
-  const remove = () => {
-    if (!window.confirm(t.decks.confirmDelete(d.title))) return;
+  const remove = async () => {
+    if (!(await confirm(t.decks.confirmDelete(d.title)))) return;
     m.remove.mutate(undefined, { onSuccess: () => navigate(`/topics/${d.nodeId}`) });
   };
 
   return (
     <section className="flex flex-col gap-5">
+      {dialog}
       <Link to={`/topics/${d.nodeId}`} className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.back}
       </Link>
@@ -284,7 +289,7 @@ export function DeckPage() {
           value={d.settings.newPerDay}
           onSave={(newPerDay) => m.update.mutate({ settings: { newPerDay } })}
         />
-        <Button variant="ghost" onClick={remove} disabled={m.remove.isPending}>
+        <Button variant="ghost" onClick={() => void remove()} disabled={m.remove.isPending}>
           {t.decks.delete}
         </Button>
       </div>

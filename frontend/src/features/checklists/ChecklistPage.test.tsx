@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -129,20 +129,22 @@ describe('ChecklistPage', () => {
 
   it('"Desmarcar tudo" pede confirmação e recomeça a lista', async () => {
     const writes = setup([entry('a', 'Um', true), entry('b', 'Dois', true)]);
-    const confirm = vi.spyOn(window, 'confirm');
     const reset = await screen.findByRole('button', { name: 'Desmarcar tudo' });
 
-    confirm.mockReturnValueOnce(false);
     await userEvent.click(reset);
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }),
+    );
     expect(writes).toHaveLength(0);
 
-    confirm.mockReturnValueOnce(true);
     await userEvent.click(reset);
+    await userEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Desmarcar' }),
+    );
     expect(screen.getByText('0 de 2')).toBeInTheDocument();
     expect(reset).toBeDisabled();
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(sentEntries(writes[0])?.some((e) => e.done)).toBe(false);
-    confirm.mockRestore();
   });
 
   it('avisa quando não consegue salvar e mantém o que foi marcado', async () => {

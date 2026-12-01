@@ -44,6 +44,37 @@
   color: var(--color-gray);
 }
 
+/* Painel estilo cartaz (modal de confirmação): fundo escuro com textura sutil
+   feita só com gradientes, sem imagens do jogo (regra 9 de ui.md). */
+.poster-panel {
+  background-color: var(--color-panel);
+  background-image:
+    radial-gradient(ellipse at center, rgb(255 253 254 / 0.04), transparent 70%),
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 253 254 / 0.015) 0 1px,
+      transparent 1px 3px
+    );
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.7);
+}
+.confirm-backdrop {
+  animation: confirm-fade 150ms ease-out;
+}
+.confirm-panel {
+  animation: confirm-rise 180ms ease-out;
+}
+@keyframes confirm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes confirm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
 @layer base {
   html {
     background: var(--color-black);

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { inputClass, TitleEditor } from '../../components/TitleEditor';
 import { t } from '../../lib/strings';
 import { FavoriteButton } from '../tags/FavoriteButton';
@@ -177,6 +178,7 @@ function ChecklistEditor({ checklist }: { checklist: Checklist }) {
   const favorite = useItemFavorite(checklist.id);
   const [entries, setEntries] = useState(checklist.content.entries);
   const { save, failed } = useEntriesSaver(checklist.id);
+  const { confirm, dialog } = useConfirm();
 
   const rename = useMutation({
     mutationFn: (title: string) => updateChecklist(checklist.id, { title }),
@@ -202,6 +204,7 @@ function ChecklistEditor({ checklist }: { checklist: Checklist }) {
 
   return (
     <section className="flex flex-col gap-5">
+      {dialog}
       <Link
         to={`/topics/${checklist.nodeId}`}
         className="min-h-11 py-2 text-gray hover:text-yellow"
@@ -238,8 +241,8 @@ function ChecklistEditor({ checklist }: { checklist: Checklist }) {
           <Button
             variant="ghost"
             disabled={done === 0}
-            onClick={() => {
-              if (window.confirm(t.checklists.confirmReset)) {
+            onClick={async () => {
+              if (await confirm(t.checklists.confirmReset)) {
                 commit(entries.map((e) => ({ ...e, done: false })));
               }
             }}
@@ -286,8 +289,8 @@ function ChecklistEditor({ checklist }: { checklist: Checklist }) {
         <Button
           variant="ghost"
           disabled={remove.isPending}
-          onClick={() => {
-            if (window.confirm(t.checklists.confirmDelete(checklist.title))) remove.mutate();
+          onClick={async () => {
+            if (await confirm(t.checklists.confirmDelete(checklist.title))) remove.mutate();
           }}
         >
           {t.checklists.delete}

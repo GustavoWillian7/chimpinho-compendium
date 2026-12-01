@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { inputClass, TitleEditor } from '../../components/TitleEditor';
 import { ApiError } from '../../lib/api';
 import { t } from '../../lib/strings';
@@ -20,6 +21,7 @@ function LinkEditor({ link }: { link: LinkItem }) {
   const [url, setUrl] = useState(link.content.url);
   const [description, setDescription] = useState(link.content.description ?? '');
   const [invalid, setInvalid] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   const refresh = () =>
     Promise.all([
@@ -68,6 +70,7 @@ function LinkEditor({ link }: { link: LinkItem }) {
 
   return (
     <section className="flex flex-col gap-5">
+      {dialog}
       <Link to={`/topics/${link.nodeId}`} className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.back}
       </Link>
@@ -146,8 +149,8 @@ function LinkEditor({ link }: { link: LinkItem }) {
         <Button
           variant="ghost"
           disabled={remove.isPending}
-          onClick={() => {
-            if (window.confirm(t.links.confirmDelete(link.title))) remove.mutate();
+          onClick={async () => {
+            if (await confirm(t.links.confirmDelete(link.title))) remove.mutate();
           }}
         >
           {t.links.delete}

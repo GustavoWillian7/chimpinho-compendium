@@ -97,7 +97,7 @@ Decidido (2026-12-02):
 
 ## Persistência entre máquinas
 - Sem `DATABASE_URL`, o backend usa PGlite em `backend/.data` (ignorado pelo git): os dados persistem **só na máquina local**. Clonar o repositório em outra máquina começa com banco vazio e sem usuário.
-- Para ver os mesmos dados em mais de uma máquina é preciso o banco compartilhado (Neon, `DATABASE_URL` igual nas duas, migrações + `npm run user:create`). Ainda não configurado; decisão do dono: adiar.
+- **Neon configurado em 2026-12-02** nesta máquina (`DATABASE_URL` no `backend/.env`, conexão direta, branch `production`). Em outra máquina: mesma `DATABASE_URL` e mesmo `AUTH_SECRET` (o 2FA depende dele). Ver `030-neon.md`.
 
 ## Riscos
 - Anexos de áudio consomem armazenamento: limitar tamanho por arquivo e monitorar cota do R2.

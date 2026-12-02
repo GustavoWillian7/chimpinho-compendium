@@ -30,6 +30,7 @@ Sem `DATABASE_URL`, os dados ficam em `./.data/pglite` (ignorado pelo git).
 | `test` | vitest (usa PGlite em memória) |
 | `db:generate` | gera migração a partir de `src/db/schema` |
 | `user:create` | cria usuário (único jeito com `ALLOW_SIGNUP=false`) |
+| `user:password` | redefine a senha: `npm run user:password -- <email> [--sem-2fa]`. Com o banco local (PGlite), pare o backend antes |
 
 ## Estrutura
 ```

@@ -10,7 +10,8 @@
     "start": "node dist/src/server.js",
     "typecheck": "tsc -p . --noEmit",
     "db:generate": "drizzle-kit generate",
-    "user:create": "tsx src/scripts/create-user.ts"
+    "user:create": "tsx src/scripts/create-user.ts",
+    "user:password": "tsx src/scripts/reset-password.ts"
   },
   "keywords": [],
   "author": "",

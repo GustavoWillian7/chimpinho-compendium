@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { createAuth } from '../src/auth.js';
+import { resetPassword } from '../src/scripts/reset-password-core.js';
 import { loadEnv } from '../src/config/env.js';
 import { createDb, type DbHandle } from '../src/db/client.js';
 
@@ -142,6 +143,22 @@ describe('auth (spike Better Auth + Fastify)', () => {
     const ok = await post('/api/auth/two-factor/verify-totp', { code: await otp.totp() });
     expect(ok.statusCode).toBe(200);
     expect((await get('/api/v1/me')).statusCode).toBe(200);
+  });
+
+  it('redefinir a senha troca o acesso, encerra sessões e pode desligar o 2FA', async () => {
+    const novaSenha = 'outra-senha-bem-longa-789';
+    const auth = createAuth({ env, db: handle.db });
+    await expect(
+      resetPassword(auth, handle.db, { email: EMAIL, password: 'curta' }),
+    ).rejects.toThrow('12 a 128');
+    await resetPassword(auth, handle.db, { email: EMAIL, password: novaSenha, disable2fa: true });
+
+    expect((await get('/api/v1/me')).statusCode).toBe(401);
+    // Pela API interna: o login por HTTP tem limite de tentativas.
+    const signIn = (password: string) => auth.api.signInEmail({ body: { email: EMAIL, password } });
+    await expect(signIn(PASSWORD)).rejects.toThrow();
+    // Sem 2FA, a senha nova já entrega a sessão.
+    expect(await signIn(novaSenha)).toMatchObject({ user: { email: EMAIL } });
   });
 
   it('envia headers de segurança (helmet)', async () => {

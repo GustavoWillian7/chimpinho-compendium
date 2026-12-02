@@ -242,6 +242,13 @@ export const t = {
       topic: 'tópico',
     },
     newKind: (kind: string) => `Criar ${kind}`,
+    hints: {
+      note: 'Texto livre para anotar.',
+      flashcard_deck: 'Cartas para revisar.',
+      checklist: 'Itens para marcar.',
+      link: 'Um endereço guardado.',
+      topic: 'Uma área ou assunto novo.',
+    },
     title: 'Título (opcional)',
     topic: 'No tópico',
     parent: 'Dentro de',

@@ -58,7 +58,7 @@
 Ordem aprovada:
 - [x] Medir cores nas referências e testar fontes livres (`docs/design/spec.md`, aprovada)
 - [x] Base comum: textura, bordas pinceladas, moldura e ícones (`026-visual-base.md`)
-- [ ] Roda de criação
+- [x] Roda de criação (`027-visual-roda.md`)
 - [ ] Menu, índice de tópicos e página do tópico
 
 Decidido (2026-12-02):

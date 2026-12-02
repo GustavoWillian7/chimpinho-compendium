@@ -28,36 +28,98 @@ const flatten = (nodes: TopicNode[], depth = 0): { id: string; label: string }[]
     ...flatten(n.children, depth + 1),
   ]);
 
-/** As cinco opções em círculo; as teclas 1 a 5 escolhem direto. */
+// Geometria da roda num quadro de 100x100 (centro em 50,50).
+const OUTER = 49;
+const INNER = 31;
+const SLICE = 360 / KINDS.length;
+const GAP = 4;
+
+/** Ponto a `deg` graus (0 = topo, sentido horário). */
+const point = (radius: number, deg: number): [number, number] => {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return [50 + radius * Math.cos(rad), 50 + radius * Math.sin(rad)];
+};
+
+const sliceShape = (i: number) => {
+  const from = i * SLICE - SLICE / 2 + GAP / 2;
+  const to = from + SLICE - GAP;
+  const [a, b, c, d] = [
+    point(OUTER, from),
+    point(OUTER, to),
+    point(INNER, to),
+    point(INNER, from),
+  ];
+  // O recorte do botão segue o arco por pontos, para o clique valer só na fatia.
+  const steps = Array.from({ length: 9 }, (_, k) => from + ((to - from) * k) / 8);
+  const clip = [
+    ...steps.map((deg) => point(OUTER + 1, deg)),
+    ...[...steps].reverse().map((deg) => point(INNER, deg)),
+  ];
+  const [e, f] = [point(OUTER - 0.9, from), point(OUTER - 0.9, to)];
+  return {
+    fill: `M${a}A${OUTER} ${OUTER} 0 0 1 ${b}L${c}A${INNER} ${INNER} 0 0 0 ${d}Z`,
+    arc: `M${e}A${OUTER - 0.9} ${OUTER - 0.9} 0 0 1 ${f}`,
+    clip: `polygon(${clip.map(([x, y]) => `${x}% ${y}%`).join(',')})`,
+    label: point((OUTER + INNER) / 2, i * SLICE),
+  };
+};
+
+/** As cinco opções em anel fatiado; as teclas 1 a 5 escolhem direto. */
 function Wheel({ onPick }: { onPick: (kind: Kind) => void }) {
+  const [active, setActive] = useState<Kind>(KINDS[0]!.kind);
   return (
-    <ul className="relative size-72">
-      {KINDS.map(({ kind, icon }, i) => {
-        const angle = (i / KINDS.length) * 2 * Math.PI - Math.PI / 2;
-        return (
-          <li
-            key={kind}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{
-              left: `${50 + 36 * Math.cos(angle)}%`,
-              top: `${50 + 36 * Math.sin(angle)}%`,
-            }}
-          >
-            <button
-              type="button"
-              autoFocus={i === 0}
-              onClick={() => onPick(kind)}
-              className="flex size-20 flex-col items-center justify-center rounded-full border-2 border-gray/40 bg-black font-sub text-sm font-semibold hover:border-yellow hover:text-yellow focus-visible:border-yellow focus-visible:text-yellow"
-            >
-              <span aria-hidden className="text-xl">
-                <Icon name={icon} />
-              </span>
-              {t.quick.kinds[kind]}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="relative aspect-square w-[min(92vw,68dvh,42rem)]">
+      <ul>
+        {KINDS.map(({ kind, icon }, i) => {
+          const shape = sliceShape(i);
+          return (
+            <li key={kind}>
+              <button
+                type="button"
+                autoFocus={i === 0}
+                onClick={() => onPick(kind)}
+                onFocus={() => setActive(kind)}
+                onMouseEnter={(e) => e.currentTarget.focus()}
+                className="group absolute inset-0 cursor-pointer font-sub text-sm font-semibold text-gray focus-visible:text-white focus-visible:outline-none sm:text-lg"
+                style={{ clipPath: shape.clip }}
+              >
+                <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full">
+                  <path
+                    d={shape.fill}
+                    filter="url(#ink-edge)"
+                    className="fill-card group-focus:fill-row"
+                  />
+                  <path
+                    d={shape.arc}
+                    fill="none"
+                    strokeWidth="1.8"
+                    className="stroke-transparent group-focus:stroke-red"
+                  />
+                </svg>
+                <span
+                  className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+                  style={{ left: `${shape.label[0]}%`, top: `${shape.label[1]}%` }}
+                >
+                  <span className="text-2xl text-white sm:text-4xl">
+                    <Icon name={icon} />
+                  </span>
+                  {t.quick.kinds[kind]}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-[21%] flex flex-col items-center justify-center gap-2 rounded-full border border-white/10 bg-white/10 p-3 text-center sm:p-6"
+      >
+        <p className="font-sub text-lg font-bold [font-variant-caps:small-caps] sm:text-2xl">
+          {t.quick.kinds[active]}
+        </p>
+        <p className="font-text text-sm text-white/80 sm:text-base">{t.quick.hints[active]}</p>
+      </div>
+    </div>
   );
 }
 
@@ -189,7 +251,12 @@ function Dialog({ currentTopic, onClose }: { currentTopic: string | null; onClos
 
   // Lido na primeira renderização: depois o autoFocus da roda já tomou o foco.
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
-  useEffect(() => () => opener?.focus?.(), [opener]);
+  useEffect(() => {
+    // O modo estrito roda a limpeza logo na abertura e levaria o foco de volta a quem abriu.
+    if (!panel.current?.contains(document.activeElement))
+      panel.current?.querySelector('button')?.focus();
+    return () => opener?.focus?.();
+  }, [opener]);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -213,7 +280,7 @@ function Dialog({ currentTopic, onClose }: { currentTopic: string | null; onClos
 
   return createPortal(
     <div
-      className="confirm-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4"
+      className="confirm-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm backdrop-grayscale"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -224,9 +291,13 @@ function Dialog({ currentTopic, onClose }: { currentTopic: string | null; onClos
         aria-modal="true"
         aria-label={kind ? t.quick.newKind(t.quick.kinds[kind]) : t.quick.open}
         onKeyDown={onKeyDown}
-        className="confirm-panel poster-panel flex max-h-full w-full max-w-sm flex-col items-center gap-3 overflow-y-auto rounded-panel border-2 border-terracotta p-4"
+        className={`confirm-panel flex max-h-full flex-col items-center gap-3 overflow-y-auto p-4 ${
+          kind ? 'poster-panel w-full max-w-sm rounded-panel border-2 border-terracotta' : ''
+        }`}
       >
-        <h2 className="font-topic text-3xl tracking-wide uppercase">
+        <h2
+          className={`font-topic tracking-wide uppercase ${kind ? 'text-3xl' : 'ink-panel px-10 py-2 text-2xl'}`}
+        >
           {kind ? t.quick.newKind(t.quick.kinds[kind]) : t.quick.open}
         </h2>
         {kind ? (

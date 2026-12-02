@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QuickCreate } from './QuickCreate';
@@ -51,6 +52,20 @@ describe('QuickCreate', () => {
     ]);
     expect(screen.getByTestId('where')).toHaveTextContent('/notes/novo');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('abre com o foco na primeira opção, mesmo no modo estrito', async () => {
+    render(
+      <StrictMode>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <QuickCreate />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </StrictMode>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Criar' }));
+    expect(screen.getByRole('button', { name: 'nota' })).toHaveFocus();
   });
 
   it('cria um tópico na raiz fora de um tópico; Esc fecha', async () => {

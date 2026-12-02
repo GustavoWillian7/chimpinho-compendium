@@ -274,6 +274,7 @@ export const t = {
     exportMarkdown: 'Baixar Markdown (.zip)',
     import: 'Importar um backup (.json)',
     invalid: 'Esse arquivo não é um backup válido.',
+    tooBig: 'Backup grande demais para a versão publicada. Importe pelo app rodando no seu computador.',
     imported: (topics: number, items: number, cards: number, inTrash: number) =>
       `Importados: ${topics} tópicos, ${items} itens e ${cards} cartas.` +
       (inTrash ? ` ${inTrash} estão na lixeira: restaure por lá.` : ''),

@@ -35,7 +35,8 @@ export function createAuth({ env, db, allowSignup }: AuthOptions) {
       useSecureCookies: isProd,
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure: isProd },
     },
-    rateLimit: { enabled: true, window: 60, max: 30 },
+    // No banco, para a contagem valer entre instâncias e sobreviver à hibernação.
+    rateLimit: { enabled: true, window: 60, max: 30, storage: 'database' },
     plugins: [twoFactor({ issuer: 'Chimpinho Compendium' })],
   });
 }

@@ -99,6 +99,8 @@ Decidido (2026-12-02):
 - Sem `DATABASE_URL`, o backend usa PGlite em `backend/.data` (ignorado pelo git): os dados persistem **só na máquina local**. Clonar o repositório em outra máquina começa com banco vazio e sem usuário.
 - **Neon configurado em 2026-12-02** nesta máquina (`DATABASE_URL` no `backend/.env`, conexão direta, branch `production`, região São Paulo `aws-sa-east-1`; o primeiro projeto, em Ohio, ficava lento). Em outra máquina: mesma `DATABASE_URL` e mesmo `AUTH_SECRET` (o 2FA depende dele). Ver `030-neon.md`.
 
+## Hospedagem
+- Vercel Hobby (gratuita), preparada em 2026-12-02; publicação pendente. Ver `032-hospedagem.md`.
+
 ## Riscos
 - Anexos de áudio consomem armazenamento: limitar tamanho por arquivo e monitorar cota do R2.
-- Render grátis hiberna: aceitar cold start ou avaliar Fly.io.

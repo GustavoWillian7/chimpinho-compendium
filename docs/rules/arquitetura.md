@@ -7,7 +7,7 @@
 5. Frontend organizado por *feature*; componentes genéricos ficam em `components/`.
 6. Estado de servidor via TanStack Query; estado de UI local ou Context. Sem Redux.
 7. Mobile-first e PWA desde a Fase 1. Nenhuma tela é entregue sem versão mobile.
-8. Hosting gratuito: front em Vercel/Cloudflare Pages, back em Render/Fly, banco Neon, anexos R2. Nada deve depender de um provedor específico além de Postgres e API S3.
+8. Hosting gratuito: front e back juntos na Vercel (Services, `gru1`, ver `vercel.json`), banco Neon, anexos R2. Nada deve depender de um provedor específico além de Postgres e API S3.
 9. Custos (verificado em 2026-11-11):
    - Grátis: React, Vite, Node, Fastify, Drizzle, Better Auth (open source); Vercel/Cloudflare Pages; Neon (1 GB/projeto, scale-to-zero após 5 min); Cloudflare R2 (10 GB-mês, 1M ops classe A, 10M classe B, egress grátis); Render (750 h/mês, hiberna após 15 min sem tráfego, filesystem efêmero, sem domínio próprio).
    - Pagos: licença web das fontes (ver `docs/design/licencas-fontes.md`) e domínio próprio, se quiser.

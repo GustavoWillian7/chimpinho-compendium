@@ -1,0 +1,19 @@
+# 032 — Hospedagem na Vercel (preparação)
+
+Data: 2026-12-02. Decisão do dono: custo zero. Escolhida a Vercel Hobby, no mesmo endereço para front e back, em São Paulo.
+
+## Feito no código
+- `vercel.json` com dois serviços (modo Services, em beta) e região `gru1`.
+- Na Vercel o backend não roda migrações; rodar o backend local aplica no Neon (mesmo banco).
+- IP real atrás do proxy (`trustProxy`) e limite de tentativas de login gravado no banco (migração 0011).
+- Importação acima do limite da Vercel (4,5 MB) mostra mensagem própria.
+
+## Publicação (a fazer)
+1. Rodar o backend local uma vez (aplica a 0011) e fazer o push.
+2. Importar o repositório na Vercel, na raiz.
+3. Variáveis: `NODE_ENV=production`, `DATABASE_URL` (com pooling), `AUTH_SECRET` (o mesmo do `.env`), `BASE_URL` e `FRONTEND_ORIGIN` (endereço publicado, sem barra no fim), `ALLOW_SIGNUP=false`.
+4. Conferir a região das funções, `/health`, login, recarregar uma página interna e ativar o 2FA.
+
+## Não verificado
+Nada foi testado na Vercel: `vercel.json`, build dos serviços e região no plano gratuito só se confirmam na publicação.
+Limite geral de requisições continua em memória, por instância.

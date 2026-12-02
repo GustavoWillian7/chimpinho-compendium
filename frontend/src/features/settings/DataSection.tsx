@@ -28,7 +28,8 @@ export function DataSection() {
       await qc.invalidateQueries();
     } catch (err) {
       const invalid = err instanceof SyntaxError || (err instanceof ApiError && err.status === 400);
-      setError(invalid ? t.data.invalid : t.auth.generic);
+      const tooBig = err instanceof ApiError && err.status === 413;
+      setError(tooBig ? t.data.tooBig : invalid ? t.data.invalid : t.auth.generic);
     } finally {
       setBusy(false);
       input.value = ''; // permite escolher o mesmo arquivo de novo

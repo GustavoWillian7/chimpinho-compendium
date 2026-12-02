@@ -60,7 +60,13 @@ async function send<T>(method: Method, path: string, body?: unknown): Promise<T>
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
-  const data: unknown = text ? JSON.parse(text) : null;
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch (error) {
+    // O proxy da hospedagem responde erros em texto puro (ex.: 413).
+    if (res.ok) throw error;
+  }
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith('/api/auth/')) onUnauthorized?.();
     const obj = (data ?? {}) as { error?: string; code?: string; message?: string };

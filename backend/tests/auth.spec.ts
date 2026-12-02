@@ -7,6 +7,7 @@ import { createAuth } from '../src/auth.js';
 import { resetPassword } from '../src/scripts/reset-password-core.js';
 import { loadEnv } from '../src/config/env.js';
 import { createDb, type DbHandle } from '../src/db/client.js';
+import { rateLimit } from '../src/db/schema/index.js';
 
 const env = loadEnv({
   NODE_ENV: 'test',
@@ -181,6 +182,11 @@ describe('auth (spike Better Auth + Fastify)', () => {
     await expect(signIn(PASSWORD)).rejects.toThrow();
     // Sem 2FA, a senha nova já entrega a sessão.
     expect(await signIn(novaSenha)).toMatchObject({ user: { email: EMAIL } });
+  });
+
+  it('guarda no banco a contagem de tentativas de login', async () => {
+    const rows = await handle.db.select().from(rateLimit);
+    expect(rows.some((r) => r.key.includes('/sign-in/email') && r.count > 0)).toBe(true);
   });
 
   it('envia headers de segurança (helmet)', async () => {

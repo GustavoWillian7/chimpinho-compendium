@@ -33,6 +33,8 @@ export async function buildApp(
     logger: env.NODE_ENV === 'test' ? false : { level: 'info' },
     // Acima do teto de conteúdo da nota (1 MB), que é validado pelo Zod com 400.
     bodyLimit: 2 * 1024 * 1024,
+    // Atrás do proxy da Vercel o IP real vem em X-Forwarded-For (usado no limite de requisições).
+    trustProxy: Boolean(process.env.VERCEL),
   });
   const auth = createAuth({ env, db });
 

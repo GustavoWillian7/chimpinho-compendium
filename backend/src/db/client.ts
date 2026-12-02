@@ -26,7 +26,8 @@ export async function createDb(opts: { url?: string; inMemory?: boolean }): Prom
   if (opts.url) {
     const pool = new pg.Pool({ connectionString: opts.url });
     const db = drizzlePg(pool, { schema });
-    await migratePg(db, { migrationsFolder });
+    // Na Vercel a função acorda o tempo todo: quem migra é o backend rodado na máquina local.
+    if (!process.env.VERCEL) await migratePg(db, { migrationsFolder });
     return { db: db as unknown as Database, close: () => pool.end() };
   }
   let dataDir: string | undefined;

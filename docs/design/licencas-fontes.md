@@ -9,3 +9,6 @@
 ## Decisão (final)
 Sem orçamento para licenças. O projeto usa **somente fontes livres (SIL OFL)**: Anton, Source Sans 3 e Roboto Slab, via `@fontsource`. Chinese Rocks, Hapna e Effra **não** são usadas nem distribuídas.
 Se um dia houver licença web, basta trocar as variáveis `--font-*`; registrar aqui data e escopo.
+
+## Acréscimo (2026-12-02)
+Sancreek e Zilla Slab (SIL OFL), via `@fontsource`.

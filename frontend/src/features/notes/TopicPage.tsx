@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
@@ -181,7 +182,7 @@ function NoteRow({
         >
           {note.favorite && (
             <span aria-label={t.tags.favorite} className="text-yellow">
-              ★
+              <Icon name="star" filled />
             </span>
           )}
           <span className="truncate">{note.title}</span>
@@ -191,7 +192,7 @@ function NoteRow({
               className={badge}
               aria-label={`${t.checklists.kind}: ${t.checklists.progress(note.progress.done, note.progress.total)}`}
             >
-              ☑ {note.progress.done}/{note.progress.total}
+              <Icon name="checklist" /> {note.progress.done}/{note.progress.total}
             </span>
           )}
           {note.type === 'link' && note.url && (
@@ -216,7 +217,7 @@ function NoteRow({
           onClick={() => prev && onMove(note.id, { beforeId: prev.id })}
           className={iconButton}
         >
-          ↑
+          <Icon name="up" />
         </button>
         <button
           type="button"
@@ -225,7 +226,7 @@ function NoteRow({
           onClick={() => next && onMove(note.id, { afterId: next.id })}
           className={iconButton}
         >
-          ↓
+          <Icon name="down" />
         </button>
         <button
           type="button"
@@ -235,7 +236,7 @@ function NoteRow({
           onClick={() => setMoving(!moving)}
           className={iconButton}
         >
-          ⇄
+          <Icon name="move" />
         </button>
         <button
           type="button"
@@ -246,7 +247,7 @@ function NoteRow({
           }}
           className="min-h-11 min-w-11 text-gray hover:text-white disabled:opacity-30"
         >
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       {note.tags.length > 0 && (

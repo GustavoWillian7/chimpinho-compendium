@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { useState } from 'react';
 import { t } from '../lib/strings';
 import { Button } from './Button';
@@ -34,7 +35,7 @@ export function TitleEditor({
           }}
           className="min-h-11 min-w-11 text-gray hover:text-yellow"
         >
-          ✎
+          <Icon name="edit" />
         </button>
       </div>
     );

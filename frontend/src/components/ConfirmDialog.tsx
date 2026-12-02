@@ -69,7 +69,7 @@ function ConfirmDialog({
         <div className="rounded-panel border border-terracotta/60 px-6 py-5">
           <h2
             id={titleId}
-            className="text-center font-topic text-3xl tracking-wide text-white uppercase"
+            className="title-frame px-3 py-2 text-center font-topic text-3xl tracking-wide text-white uppercase"
           >
             {title}
           </h2>

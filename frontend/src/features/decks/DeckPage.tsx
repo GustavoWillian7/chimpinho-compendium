@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button';
@@ -148,7 +149,7 @@ function CardRow({ card, m }: { card: Card; m: Mutations }) {
         onClick={() => setEditing(true)}
         className="min-h-11 min-w-11 text-gray hover:text-yellow"
       >
-        ✎
+        <Icon name="edit" />
       </button>
       <button
         type="button"
@@ -159,7 +160,7 @@ function CardRow({ card, m }: { card: Card; m: Mutations }) {
         }}
         className="min-h-11 min-w-11 text-gray hover:text-white disabled:opacity-30"
       >
-        ✕
+        <Icon name="close" />
       </button>
     </li>
   );

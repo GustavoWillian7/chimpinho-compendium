@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '../../components/Icon';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,12 +14,12 @@ import { useTree } from '../tree/useTree';
 
 type Kind = ItemType | 'topic';
 
-const KINDS: { kind: Kind; icon: string }[] = [
-  { kind: 'note', icon: '✎' },
-  { kind: 'flashcard_deck', icon: '▤' },
-  { kind: 'checklist', icon: '☑' },
-  { kind: 'link', icon: '↗' },
-  { kind: 'topic', icon: '★' },
+const KINDS: { kind: Kind; icon: IconName }[] = [
+  { kind: 'note', icon: 'note' },
+  { kind: 'flashcard_deck', icon: 'cards' },
+  { kind: 'checklist', icon: 'checklist' },
+  { kind: 'link', icon: 'link' },
+  { kind: 'topic', icon: 'star' },
 ];
 
 const flatten = (nodes: TopicNode[], depth = 0): { id: string; label: string }[] =>
@@ -49,7 +50,7 @@ function Wheel({ onPick }: { onPick: (kind: Kind) => void }) {
               className="flex size-20 flex-col items-center justify-center rounded-full border-2 border-gray/40 bg-black font-sub text-sm font-semibold hover:border-yellow hover:text-yellow focus-visible:border-yellow focus-visible:text-yellow"
             >
               <span aria-hidden className="text-xl">
-                {icon}
+                <Icon name={icon} />
               </span>
               {t.quick.kinds[kind]}
             </button>
@@ -285,7 +286,7 @@ export function QuickCreate() {
         onClick={() => setOpen(true)}
         className="fixed right-4 bottom-16 z-20 size-14 rounded-full bg-red text-3xl text-white shadow-lg hover:bg-terracotta md:bottom-6"
       >
-        ＋
+        <Icon name="plus" />
       </button>
       {open && <Dialog currentTopic={currentTopic} onClose={() => setOpen(false)} />}
     </>

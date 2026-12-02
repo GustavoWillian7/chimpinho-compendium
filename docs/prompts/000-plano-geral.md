@@ -57,7 +57,7 @@
 **Próximo passo — Ajuste visual (RDR2)**, quando o dono retomar. Plano em `docs/design/plano-ajuste-telas.md`; diferenças em `docs/design/auditoria.md` (Fase 0 feita, nada do visual alterado).
 Ordem aprovada:
 - [x] Medir cores nas referências e testar fontes livres (`docs/design/spec.md`, aprovada)
-- [ ] Base comum: textura, bordas pinceladas, moldura e ícones
+- [x] Base comum: textura, bordas pinceladas, moldura e ícones (`026-visual-base.md`)
 - [ ] Roda de criação
 - [ ] Menu, índice de tópicos e página do tópico
 

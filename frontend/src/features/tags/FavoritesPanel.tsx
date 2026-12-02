@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { Link } from 'react-router-dom';
 import { itemKind, itemPath } from '../../lib/paths';
 import { t } from '../../lib/strings';
@@ -26,7 +27,7 @@ export function FavoritesPanel() {
 
   return (
     <nav aria-label={t.tags.favorites} className="flex flex-col gap-2">
-      <h2 className="text-sm text-gray">★ {t.tags.favorites}</h2>
+      <h2 className="text-sm text-gray"><Icon name="star" filled /> {t.tags.favorites}</h2>
       <ul className="flex flex-wrap gap-2">
         {links.map((l) => (
           <li key={l.key}>

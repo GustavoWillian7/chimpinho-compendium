@@ -1,15 +1,24 @@
 @theme {
-  --color-red: #b60616;
+  --color-red: #c00809;
   --color-yellow: #feaa00;
   --color-terracotta: #c33e2a;
   --color-black: #020300;
   --color-gray: #b8b8b8;
   --color-white: #fffdfe;
-  --color-panel: #0d0d0c;
+  --color-panel: #19130f;
 
-  --font-topic: 'Anton', Impact, sans-serif;
-  --font-sub: 'Source Sans 3', system-ui, sans-serif;
-  --font-text: 'Roboto Slab', Georgia, serif;
+  --color-row: #2c2925;
+  --color-slice: #111111;
+  --color-card: #191919;
+  --color-meter: #e3e3e3;
+  --color-meter-empty: #272727;
+
+  --font-topic: 'Sancreek', Georgia, serif;
+  --font-menu: 'Anton', Impact, sans-serif;
+  --font-editor: 'Roboto Slab', Georgia, serif;
+  --font-editor-title: 'Source Sans 3', system-ui, sans-serif;
+  --font-sub: 'Zilla Slab', Georgia, serif;
+  --font-text: 'Zilla Slab', Georgia, serif;
 
   --radius-panel: 2px;
 }

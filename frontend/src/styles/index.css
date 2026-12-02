@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource/anton/400.css';
+@import '@fontsource/sancreek/400.css';
+@import '@fontsource/zilla-slab/400.css';
+@import '@fontsource/zilla-slab/600.css';
+@import '@fontsource/zilla-slab/700.css';
 @import '@fontsource/source-sans-3/400.css';
 @import '@fontsource/source-sans-3/600.css';
 @import '@fontsource/source-sans-3/700.css';
@@ -12,6 +16,7 @@
   min-height: 40dvh;
   padding: 0.5rem 0;
   line-height: 1.7;
+  font-family: var(--font-editor);
 }
 .note-editor .ProseMirror:focus-visible {
   outline: 2px solid var(--color-yellow);
@@ -21,12 +26,12 @@
   margin-top: 0.75rem;
 }
 .note-editor h2 {
-  font-family: var(--font-sub);
+  font-family: var(--font-editor-title);
   font-size: 1.5rem;
   font-weight: 700;
 }
 .note-editor h3 {
-  font-family: var(--font-sub);
+  font-family: var(--font-editor-title);
   font-size: 1.25rem;
   font-weight: 600;
 }
@@ -73,6 +78,40 @@
     opacity: 0;
     transform: translateY(8px) scale(0.98);
   }
+}
+
+/* Bloco de tinta: o fundo é pintado num pseudo-elemento e só ele é distorcido,
+   para o texto continuar nítido. Usa --ink (cor) e o filtro de InkFilter. */
+.ink-panel {
+  position: relative;
+  isolation: isolate;
+}
+.ink-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink, var(--color-panel));
+  filter: url(#ink-edge);
+}
+
+/* Grão e vinheta sobre o fundo, só com SVG e gradiente. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.7)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Moldura de título: filete duplo claro. */
+.title-frame {
+  border: 2px solid var(--color-white);
+  outline: 1px solid rgb(255 253 254 / 0.5);
+  outline-offset: 4px;
 }
 
 @layer base {

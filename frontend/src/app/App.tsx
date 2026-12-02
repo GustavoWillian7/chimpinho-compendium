@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
+import { InkFilter } from '../components/InkFilter';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ChecklistPage } from '../features/checklists/ChecklistPage';
 import { DeckPage } from '../features/decks/DeckPage';
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <InkFilter />
       <RouterProvider router={router} />
     </QueryClientProvider>
   );

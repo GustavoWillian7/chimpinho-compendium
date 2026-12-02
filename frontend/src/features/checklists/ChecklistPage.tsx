@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -132,7 +133,7 @@ function EntryRow({
         }}
         className="min-h-11 min-w-11 text-gray hover:text-yellow"
       >
-        ✎
+        <Icon name="edit" />
       </button>
       <button
         type="button"
@@ -140,7 +141,7 @@ function EntryRow({
         onClick={onDelete}
         className="min-h-11 min-w-11 text-gray hover:text-white"
       >
-        ✕
+        <Icon name="close" />
       </button>
     </li>
   );

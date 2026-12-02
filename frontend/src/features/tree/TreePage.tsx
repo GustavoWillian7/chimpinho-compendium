@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
@@ -95,7 +96,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
               }}
               className="min-h-11 min-w-11 text-yellow"
             >
-              ＋
+              <Icon name="plus" />
             </button>
             <button
               type="button"
@@ -103,7 +104,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
               onClick={() => setMode('rename')}
               className="min-h-11 min-w-11 text-gray hover:text-yellow"
             >
-              ✎
+              <Icon name="edit" />
             </button>
             <button
               type="button"
@@ -113,7 +114,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
               }}
               className="min-h-11 min-w-11 text-gray hover:text-white"
             >
-              ✕
+              <Icon name="close" />
             </button>
           </>
         )}

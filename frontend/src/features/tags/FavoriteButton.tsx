@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { useState } from 'react';
 import { t } from '../../lib/strings';
 
@@ -37,7 +38,7 @@ export function FavoriteButton({
       onClick={() => void toggle()}
       className={`min-h-11 min-w-11 text-2xl ${on ? 'text-yellow' : 'text-gray hover:text-yellow'}`}
     >
-      {on ? '★' : '☆'}
+      <Icon name="star" filled={on} />
     </button>
   );
 }

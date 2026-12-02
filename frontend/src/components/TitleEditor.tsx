@@ -23,7 +23,7 @@ export function TitleEditor({
   if (!editing) {
     return (
       <div className="flex items-center gap-2">
-        <h1 className="min-w-0 flex-1 font-topic text-4xl tracking-wide break-words text-red uppercase">
+        <h1 className="min-w-0 flex-1 font-topic text-4xl tracking-wide break-words uppercase">
           {title}
         </h1>
         <button

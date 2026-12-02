@@ -128,6 +128,18 @@ body::before {
   border: 2px solid var(--color-white);
   outline: 1px solid rgb(255 253 254 / 0.5);
   outline-offset: 4px;
+  position: relative;
+}
+.title-frame::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fffdfe' stroke-width='2'%3E%3Cg transform='rotate(0 10 10)'%3E%3Cpath d='M1 19V1H19M1 13C8 13 13 8 13 1'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23fffdfe' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top left / 20px 20px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fffdfe' stroke-width='2'%3E%3Cg transform='rotate(90 10 10)'%3E%3Cpath d='M1 19V1H19M1 13C8 13 13 8 13 1'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23fffdfe' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top right / 20px 20px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fffdfe' stroke-width='2'%3E%3Cg transform='rotate(180 10 10)'%3E%3Cpath d='M1 19V1H19M1 13C8 13 13 8 13 1'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23fffdfe' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom right / 20px 20px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fffdfe' stroke-width='2'%3E%3Cg transform='rotate(270 10 10)'%3E%3Cpath d='M1 19V1H19M1 13C8 13 13 8 13 1'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23fffdfe' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom left / 20px 20px no-repeat;
 }
 
 @layer base {

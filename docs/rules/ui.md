@@ -2,7 +2,7 @@
 
 1. Tema escuro como padrão; fundo preto/quase preto, painéis com textura sutil e bordas finas em cinza.
 2. Tipografia (ver `docs/design/tokens.md`): **Sancreek** em títulos de tópico e de modal; **Anton** no menu; **Zilla Slab** em listas, rótulos e textos; o editor de notas mantém Source Sans 3 / Roboto Slab.
-3. Vermelho = ação/destaque principal e títulos grandes. Amarelo = foco, seleção e progresso. Nunca vermelho em corpo de texto pequeno.
+3. Vermelho = ação/destaque principal e títulos grandes de seção; títulos de tópico e de item são brancos. Amarelo = foco, seleção e progresso. Nunca vermelho em corpo de texto pequeno.
 4. Contraste mínimo WCAG AA em todo texto. Validar cada combinação nova.
 5. Padrões inspirados em RDR2:
    - **Menu de pausa** → navegação principal (menu lateral no desktop, abas na base no mobile).

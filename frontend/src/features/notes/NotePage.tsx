@@ -213,7 +213,7 @@ function NoteEditor({ note }: { note: Note }) {
           value={title}
           maxLength={255}
           onChange={(e) => onTitle(e.target.value)}
-          className="min-h-11 min-w-0 flex-1 border-b border-gray/40 bg-transparent font-topic text-3xl tracking-wide text-red uppercase focus:border-yellow"
+          className="min-h-11 min-w-0 flex-1 border-b border-gray/40 bg-transparent font-topic text-3xl tracking-wide uppercase focus:border-yellow"
         />
         <FavoriteButton
           favorite={note.favorite}

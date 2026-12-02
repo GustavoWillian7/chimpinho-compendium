@@ -4,6 +4,7 @@ import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { signOut } from '../features/auth/api';
 import { syncTimezone } from '../features/decks/timezone';
+import { QuickCreate } from '../features/quick-create/QuickCreate';
 import { sessionKey, useSession } from '../features/auth/useSession';
 import { t } from '../lib/strings';
 
@@ -62,9 +63,10 @@ export function Shell() {
           {t.auth.signOut}
         </Button>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-20 md:pb-4">
+      <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-36 md:pb-24">
         <Outlet />
       </main>
+      <QuickCreate />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { ApiError } from '../../lib/api';
 import { t } from '../../lib/strings';
-import { signIn, verifyTotp } from './api';
+import { signIn, verifyBackupCode, verifyTotp } from './api';
 import { clearSessionExpired, isSessionExpired, sessionKey, useSession } from './useSession';
 
 function messageFor(e: unknown, fallback: string) {
@@ -21,6 +21,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
+  const [backup, setBackup] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const location = useLocation();
@@ -57,7 +58,7 @@ export function LoginPage() {
   const onTotp = (ev: FormEvent) => {
     ev.preventDefault();
     void run(async () => {
-      await verifyTotp(code.trim());
+      await (backup ? verifyBackupCode : verifyTotp)(code.trim());
       await qc.invalidateQueries({ queryKey: sessionKey });
     }, t.auth.invalidCode);
   };
@@ -100,8 +101,8 @@ export function LoginPage() {
       ) : (
         <form onSubmit={onTotp} className="flex flex-col gap-4">
           <Field
-            label={t.auth.code}
-            inputMode="numeric"
+            label={backup ? t.auth.backupCode : t.auth.code}
+            inputMode={backup ? 'text' : 'numeric'}
             autoComplete="one-time-code"
             required
             autoFocus
@@ -116,6 +117,17 @@ export function LoginPage() {
           <Button type="submit" disabled={busy}>
             {t.auth.verify}
           </Button>
+          <button
+            type="button"
+            onClick={() => {
+              setBackup(!backup);
+              setCode('');
+              setError(null);
+            }}
+            className="min-h-11 text-gray underline hover:text-yellow"
+          >
+            {backup ? t.auth.useTotp : t.auth.useBackup}
+          </button>
         </form>
       )}
     </main>

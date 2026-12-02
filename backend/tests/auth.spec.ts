@@ -145,6 +145,28 @@ describe('auth (spike Better Auth + Fastify)', () => {
     expect((await get('/api/v1/me')).statusCode).toBe(200);
   });
 
+  it('2FA: um código reserva conclui o login, uma única vez', async () => {
+    // O 2FA já foi ligado no teste anterior; gerar de novo exige a senha.
+    const res = await post('/api/auth/two-factor/generate-backup-codes', { password: PASSWORD });
+    expect(res.statusCode).toBe(200);
+    const [code] = res.json().backupCodes as string[];
+    const loginWith = async () => {
+      await post('/api/auth/sign-out', {});
+      jar.clear();
+      const login = await post('/api/auth/sign-in/email', { email: EMAIL, password: PASSWORD });
+      expect(login.json()).toMatchObject({ twoFactorRedirect: true });
+      return post('/api/auth/two-factor/verify-backup-code', { code: code! });
+    };
+    // O login por HTTP aceita poucas tentativas a cada 10 s.
+    const pause = () => new Promise((r) => setTimeout(r, 11_000));
+    await pause();
+    const first = await loginWith();
+    expect({ status: first.statusCode, body: first.json() }).toMatchObject({ status: 200 });
+    expect((await get('/api/v1/me')).statusCode).toBe(200);
+    await pause();
+    expect((await loginWith()).statusCode).toBeGreaterThanOrEqual(400);
+  }, 40_000);
+
   it('redefinir a senha troca o acesso, encerra sessões e pode desligar o 2FA', async () => {
     const novaSenha = 'outra-senha-bem-longa-789';
     const auth = createAuth({ env, db: handle.db });

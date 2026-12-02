@@ -56,14 +56,14 @@
 
 **Próximo passo — Ajuste visual (RDR2)**, quando o dono retomar. Plano em `docs/design/plano-ajuste-telas.md`; diferenças em `docs/design/auditoria.md` (Fase 0 feita, nada do visual alterado).
 Ordem aprovada:
-- [ ] Medir cores nas referências e testar fontes livres (gera `docs/design/spec.md`)
+- [x] Medir cores nas referências e testar fontes livres (`docs/design/spec.md`, aprovada)
 - [ ] Base comum: textura, bordas pinceladas, moldura e ícones
 - [ ] Roda de criação
 - [ ] Menu, índice de tópicos e página do tópico
 
-Em aberto (perguntar antes de implementar):
-- Menu lateral no desktop no lugar das abas do topo (celular mantém as abas embaixo)? Muda a regra 5 de `docs/rules/ui.md`.
-- Barra de progresso do tópico: sugestão = % de itens de checklist marcados, escondida sem checklist; tabela com contagem por tipo.
+Decidido (2026-12-02):
+- Desktop: menu lateral no lugar das abas do topo; no celular as abas continuam embaixo.
+- Barra de progresso do tópico: % de itens de checklist marcados, escondida sem checklist; tabela com contagem por tipo.
 
 **Fase 4 — Progresso e gamificação** (depois da Fase 2)
 - Perfil do "personagem": nome, patente/título, nível, barra de XP ("100/200 para o próximo nível") e recompensas a descobrir

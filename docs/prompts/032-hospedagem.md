@@ -20,3 +20,6 @@ Limite geral de requisições continua em memória, por instância.
 
 ## Primeira publicação (2026-12-02)
 O backend caía ao iniciar (`Cannot use import statement outside a module` em `src/app.js`). A Vercel escolhe `src/app.ts` antes de `src/server.ts` como entrada do Fastify. `app.ts` virou `build-app.ts` e `server.ts` passou a importar `fastify`. Falta confirmar na publicação.
+
+## Segunda tentativa (2026-12-02)
+A entrada passou a ser `src/server.js`, mas a função ainda a carregava como CommonJS. Pelo código do builder da Vercel, o formato vem do `package.json` do diretório de trabalho, que pode não ser `backend/`. Adicionados `package.json` com `"type": "module"` na raiz e em `backend/src/` (hipótese, a confirmar na publicação).

@@ -9,3 +9,6 @@ Data: 2026-12-02. Sem mudança de código.
 ## Falta conferir
 - Dados persistem depois de reiniciar o backend.
 - 2FA reativado no usuário novo, se for usar.
+
+## Atualização
+Projeto recriado em São Paulo (`aws-sa-east-1`): o dono relatou que ficou bem mais rápido e sem registros duplicados. Free plan oferece a região (último item do seletor).

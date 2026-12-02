@@ -17,8 +17,42 @@ export function setUnauthorizedHandler(fn: (() => void) | undefined) {
   onUnauthorized = fn;
 }
 
+// Última escrita em andamento por rota, para um clique repetido não enviar de novo.
+const inFlight = new Map<string, { key: string; promise: Promise<unknown> }>();
+let writes = 0;
+const listeners = new Set<() => void>();
+const addWrites = (delta: number) => {
+  writes += delta;
+  listeners.forEach((fn) => fn());
+};
+
+/** Para o indicador de "em andamento": quantas escritas estão no ar. */
+export const pendingWrites = () => writes;
+export const subscribeWrites = (fn: () => void) => {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+};
+
+/**
+ * Escrita igual à última ainda pendente na mesma rota reaproveita a resposta.
+ * Só a última conta: ligar, desligar e ligar de novo continua enviando os três.
+ */
+export function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  if (method === 'GET') return send<T>(method, path, body);
+  const key = `${method} ${JSON.stringify(body)}`;
+  const last = inFlight.get(path);
+  if (last?.key === key) return last.promise as Promise<T>;
+  addWrites(1);
+  const promise: Promise<T> = send<T>(method, path, body).finally(() => {
+    if (inFlight.get(path)?.promise === promise) inFlight.delete(path);
+    addWrites(-1);
+  });
+  inFlight.set(path, { key, promise });
+  return promise;
+}
+
 // Content-Type só quando há corpo: o Fastify rejeita JSON vazio.
-export async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+async function send<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method,
     credentials: 'include',

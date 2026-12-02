@@ -138,3 +138,14 @@ describe('TreePage', () => {
     );
   });
 });
+
+describe('TreePage: clique repetido', () => {
+  it('cria um tópico só ao clicar várias vezes em Salvar', async () => {
+    const writes = mockApi([]);
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo tópico' }));
+    await userEvent.type(screen.getByLabelText('Nome do tópico'), 'Teste');
+    await userEvent.tripleClick(screen.getByRole('button', { name: 'Salvar' }));
+    expect(writes).toHaveLength(1);
+  });
+});

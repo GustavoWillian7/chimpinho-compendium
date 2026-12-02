@@ -172,9 +172,13 @@ function NoteRow({
   const [moving, setMoving] = useState(false);
   const { confirm, dialog } = useConfirm();
   const busy = m.move.isPending || m.remove.isPending;
+  const deleting = m.remove.isPending && m.remove.variables === note.id;
 
   return (
-    <li className="border-b border-gray/30 last:border-b-0">
+    <li
+      aria-busy={deleting}
+      className={`border-b border-gray/30 last:border-b-0 ${deleting ? 'pointer-events-none opacity-50' : ''}`}
+    >
       {dialog}
       <div className="flex flex-wrap items-center justify-end">
         <Link
@@ -187,6 +191,7 @@ function NoteRow({
             </span>
           )}
           <span className="truncate">{note.title}</span>
+          {deleting && <span className="text-sm font-normal text-yellow">{t.deleting}</span>}
           {note.type === 'flashcard_deck' && <span className={badge}>{t.decks.deck}</span>}
           {note.type === 'checklist' && note.progress && (
             <span

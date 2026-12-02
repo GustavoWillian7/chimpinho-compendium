@@ -3,6 +3,8 @@ export const t = {
   loading: 'Carregando…',
   cancel: 'Cancelar',
   save: 'Salvar',
+  working: 'Processando…',
+  deleting: 'Apagando…',
   auth: {
     email: 'E-mail',
     password: 'Senha',

@@ -13,10 +13,12 @@ type Mutations = ReturnType<typeof useTreeMutations>;
 
 function TitleForm({
   initial = '',
+  busy,
   onSubmit,
   onCancel,
 }: {
   initial?: string;
+  busy: boolean;
   onSubmit: (title: string) => void;
   onCancel: () => void;
 }) {
@@ -24,7 +26,7 @@ function TitleForm({
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     const trimmed = title.trim();
-    if (trimmed) onSubmit(trimmed);
+    if (trimmed && !busy) onSubmit(trimmed);
   };
   return (
     <form onSubmit={submit} className="flex gap-2 py-1">
@@ -36,7 +38,9 @@ function TitleForm({
         onChange={(e) => setTitle(e.target.value)}
         className="min-h-11 min-w-0 flex-1 rounded-panel border border-gray/40 bg-black px-3 focus:border-yellow"
       />
-      <Button type="submit">{t.save}</Button>
+      <Button type="submit" disabled={busy}>
+        {t.save}
+      </Button>
       <Button type="button" variant="ghost" onClick={onCancel}>
         {t.cancel}
       </Button>
@@ -49,13 +53,17 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
   const [mode, setMode] = useState<'idle' | 'rename' | 'child'>('idle');
   const { confirm, dialog } = useConfirm();
   const hasChildren = node.children.length > 0;
+  const deleting = m.remove.isPending && m.remove.variables === node.id;
   const titleClass = depth === 0 ? 'text-xl font-bold' : 'text-lg';
 
   return (
     <li>
       {dialog}
       <div
-        className="group mb-1 flex items-center gap-1 bg-row/70 focus-within:bg-row hover:bg-row"
+        aria-busy={deleting}
+        className={`group mb-1 flex items-center gap-1 bg-row/70 focus-within:bg-row hover:bg-row ${
+          deleting ? 'pointer-events-none opacity-50' : ''
+        }`}
         style={{ paddingLeft: depth * 16 }}
       >
         {hasChildren ? (
@@ -77,6 +85,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
           <div className="flex-1">
             <TitleForm
               initial={node.title}
+              busy={m.rename.isPending}
               onCancel={() => setMode('idle')}
               onSubmit={(title) =>
                 m.rename.mutate({ id: node.id, title }, { onSuccess: () => setMode('idle') })
@@ -91,6 +100,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
             >
               {node.title}
             </Link>
+            {deleting && <span className="text-sm text-yellow">{t.deleting}</span>}
             <span className="flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
               <button
                 type="button"
@@ -114,6 +124,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
               <button
                 type="button"
                 aria-label={`${t.tree.delete}: ${node.title}`}
+                disabled={deleting}
                 onClick={async () => {
                   if (await confirm(t.tree.confirmDelete(node.title))) m.remove.mutate(node.id);
                 }}
@@ -128,6 +139,7 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
       {mode === 'child' && (
         <div style={{ paddingLeft: (depth + 1) * 16 + 32 }}>
           <TitleForm
+            busy={m.create.isPending}
             onCancel={() => setMode('idle')}
             onSubmit={(title) =>
               m.create.mutate({ title, parentId: node.id }, { onSuccess: () => setMode('idle') })
@@ -164,6 +176,7 @@ export function TreePage() {
         </Button>
         {adding && (
           <TitleForm
+            busy={m.create.isPending}
             onCancel={() => setAdding(false)}
             onSubmit={(title) =>
               m.create.mutate({ title, parentId: null }, { onSuccess: () => setAdding(false) })

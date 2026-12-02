@@ -3,7 +3,24 @@ import { loadEnv } from './config/env.js';
 import { createDb } from './db/client.js';
 
 const env = loadEnv();
-const { db } = await createDb({ url: env.DATABASE_URL });
+const { db, close } = await createDb({ url: env.DATABASE_URL });
 const { app } = await buildApp(env, db);
+
+// Fechar o banco ao encerrar: o PGlite interrompido no meio pode não abrir mais.
+let closing = false;
+async function shutdown() {
+  if (closing) return;
+  closing = true;
+  try {
+    await app.close();
+    await close();
+  } finally {
+    process.exit(0);
+  }
+}
+// SIGHUP e SIGBREAK: janela do terminal fechada e Ctrl+Break no Windows.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) {
+  process.on(signal, () => void shutdown());
+}
 
 await app.listen({ port: env.PORT, host: '0.0.0.0' });

@@ -46,13 +46,13 @@
 - [x] Modal de confirmação no estilo RDR2 no lugar do `window.confirm` — ver `018-conferencia-desktop-e-modal.md` (conferido no desktop, 2026-12-01)
 
 **Fase 3 — Conforto e segurança**
-- Roda de criação rápida
-- 2FA TOTP, recuperação de senha
 - [x] Lixeira — ver `019-fase3-lixeira.md` (não conferida no navegador)
-- [ ] Exportar/importar (JSON + Markdown .zip)
-- [ ] Histórico de versões
+- [x] Exportar/importar (JSON + Markdown .zip) — ver `020-fase3-exportar-importar.md`
+- [x] Histórico de versões das notas — ver `021-fase3-historico.md`
+- [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
+- [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
-**Onde paramos (2026-12-02):** Fase 3 em andamento, na ordem dados → segurança → roda. Próximo: conferir a lixeira no navegador e fazer exportar/importar.
+**Onde paramos (2026-12-02):** Fase 3 fechada no código (019 a 023), **nada conferido no navegador**; o dono vai testar a fase inteira. Depois: corrigir o que aparecer e partir para a Fase 4.
 
 **Fase 4 — Progresso e gamificação** (depois da Fase 2)
 - Perfil do "personagem": nome, patente/título, nível, barra de XP ("100/200 para o próximo nível") e recompensas a descobrir

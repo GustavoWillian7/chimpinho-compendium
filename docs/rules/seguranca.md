@@ -5,7 +5,7 @@
 2. Não implementar criptografia/sessão manualmente: usar biblioteca madura (Better Auth) com argon2id.
 3. Sessão em cookie `httpOnly`, `Secure`, `SameSite=Lax`. Nunca token em `localStorage`.
 4. Cadastro público controlado por `ALLOW_SIGNUP` (padrão `false`).
-5. 2FA TOTP e recuperação de senha entregues até a Fase 3.
+5. 2FA TOTP (com códigos reserva) pela interface. Recuperação de senha por script local (`npm run user:password`); por e-mail só quando houver outros usuários.
 6. Rate limit em login, cadastro e recuperação de senha.
 
 ## Autorização

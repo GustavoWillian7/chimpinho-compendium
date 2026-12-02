@@ -27,6 +27,14 @@ export const t = {
     empty: 'Nada encontrado.',
     archived: 'arquivado',
   },
+  summary: {
+    title: 'Resumo do tópico',
+    progress: 'Progresso total',
+    notes: 'Notas',
+    decks: 'Decks',
+    checklists: 'Checklists',
+    links: 'Links',
+  },
   tree: {
     title: 'Tópicos',
     empty: 'Nenhum tópico ainda. Crie o primeiro.',

@@ -9,10 +9,10 @@ export function TodayPanel() {
   if (!data || data.total === 0) return null;
 
   return (
-    <aside className="flex items-center justify-between gap-4 rounded-panel border border-gray/30 bg-panel p-4">
+    <aside className="ink-panel flex items-center justify-between gap-4 p-4">
       <div>
         <h2 className="text-sm text-gray">{t.today.title}</h2>
-        <p className="font-topic text-3xl text-yellow">{data.total}</p>
+        <p className="font-menu text-3xl text-yellow">{data.total}</p>
         <p className="text-sm text-gray">{t.today.decks(data.decks.length)}</p>
       </div>
       <Link

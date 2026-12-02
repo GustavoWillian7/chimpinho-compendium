@@ -12,6 +12,7 @@ import { useTree } from '../tree/useTree';
 import type { TopicNode } from '../tree/api';
 import type { MoveNote, NewItem, NoteSummary } from './api';
 import { useNoteMutations, useNotes } from './useNotes';
+import { TopicSummary } from './TopicSummary';
 import { FavoriteButton } from '../tags/FavoriteButton';
 import { TagChips } from '../tags/TagChips';
 import { useNodeFavorite } from '../tags/useTags';
@@ -175,10 +176,10 @@ function NoteRow({
   return (
     <li className="border-b border-gray/30 last:border-b-0">
       {dialog}
-      <div className="flex items-center">
+      <div className="flex flex-wrap items-center justify-end">
         <Link
           to={itemPath(note)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-3 font-sub text-lg font-semibold hover:text-yellow"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-3 max-sm:basis-full font-sub text-lg font-semibold hover:text-yellow"
         >
           {note.favorite && (
             <span aria-label={t.tags.favorite} className="text-yellow">
@@ -207,7 +208,7 @@ function NoteRow({
             aria-label={t.links.openIn(hostname(note.url ?? ''))}
             className="flex min-h-11 min-w-11 items-center justify-center text-gray hover:text-yellow"
           >
-            ↗
+            <Icon name="link" />
           </a>
         )}
         <button
@@ -314,40 +315,45 @@ export function TopicPage() {
       <Link to="/" className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.backToTopics}
       </Link>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1">
-          <h1 className="font-topic text-4xl tracking-wide break-words text-red uppercase">
-            {node?.title ?? ''}
-          </h1>
-          {node && (
-            <FavoriteButton
-              favorite={node.favorite ?? false}
-              title={node.title}
-              onChange={(v) => nodeFavorite.mutateAsync(v)}
-            />
+      <div className="flex min-w-0 items-center gap-1 border-b-2 border-gray/60 pb-3">
+        <h1 className="font-topic text-4xl tracking-wide break-words uppercase">
+          {node?.title ?? ''}
+        </h1>
+        {node && (
+          <FavoriteButton
+            favorite={node.favorite ?? false}
+            title={node.title}
+            onChange={(v) => nodeFavorite.mutateAsync(v)}
+          />
+        )}
+      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[18rem_1fr] lg:gap-12">
+        {notes.data ? <TopicSummary notes={notes.data} /> : <div />}
+        <div className="flex min-w-0 flex-col gap-4">
+          {notes.isPending && <p className="text-gray">{t.loading}</p>}
+          {(notes.isError || error || m.remove.isError) && (
+            <p role="alert" className="text-yellow">
+              {error ?? (notes.isError ? t.auth.generic : t.notes.actionError)}
+            </p>
           )}
-        </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            variant="ghost"
-            onClick={() => create('flashcard_deck')}
-            disabled={m.create.isPending}
-          >
-            {t.decks.newDeck}
-          </Button>
-          <Button variant="ghost" onClick={() => create('checklist')} disabled={m.create.isPending}>
-            {t.checklists.newChecklist}
-          </Button>
-          <Button
-            variant="ghost"
-            aria-expanded={addingLink}
-            onClick={() => setAddingLink(!addingLink)}
-          >
-            {t.links.newLink}
-          </Button>
-          <Button onClick={() => create('note')} disabled={m.create.isPending}>
-            {t.notes.newNote}
-          </Button>
+          {notes.data && notes.data.length === 0 && (
+            <p className="font-text text-gray">{t.notes.empty}</p>
+          )}
+          {notes.data && notes.data.length > 0 && (
+            <ul className="border-y border-gray/30">
+              {notes.data.map((n, i, all) => (
+                <NoteRow
+                  key={n.id}
+                  note={n}
+                  prev={all[i - 1]}
+                  next={all[i + 1]}
+                  topics={tree.data ?? []}
+                  m={m}
+                  onMove={move}
+                />
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       {addingLink && (
@@ -357,30 +363,28 @@ export function TopicPage() {
           onSubmit={(item) => m.create.mutateAsync(item).then(() => setAddingLink(false))}
         />
       )}
-      {notes.isPending && <p className="text-gray">{t.loading}</p>}
-      {(notes.isError || error || m.remove.isError) && (
-        <p role="alert" className="text-yellow">
-          {error ?? (notes.isError ? t.auth.generic : t.notes.actionError)}
-        </p>
-      )}
-      {notes.data && notes.data.length === 0 && (
-        <p className="font-text text-gray">{t.notes.empty}</p>
-      )}
-      {notes.data && notes.data.length > 0 && (
-        <ul className="border-y border-gray/30">
-          {notes.data.map((n, i, all) => (
-            <NoteRow
-              key={n.id}
-              note={n}
-              prev={all[i - 1]}
-              next={all[i + 1]}
-              topics={tree.data ?? []}
-              m={m}
-              onMove={move}
-            />
-          ))}
-        </ul>
-      )}
+      <div className="flex flex-wrap justify-end gap-2 border-t-2 border-gray/60 pt-3">
+        <Button
+          variant="ghost"
+          onClick={() => create('flashcard_deck')}
+          disabled={m.create.isPending}
+        >
+          {t.decks.newDeck}
+        </Button>
+        <Button variant="ghost" onClick={() => create('checklist')} disabled={m.create.isPending}>
+          {t.checklists.newChecklist}
+        </Button>
+        <Button
+          variant="ghost"
+          aria-expanded={addingLink}
+          onClick={() => setAddingLink(!addingLink)}
+        >
+          {t.links.newLink}
+        </Button>
+        <Button variant="ghost" onClick={() => create('note')} disabled={m.create.isPending}>
+          {t.notes.newNote}
+        </Button>
+      </div>
     </section>
   );
 }

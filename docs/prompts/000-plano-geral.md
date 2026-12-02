@@ -59,7 +59,7 @@ Ordem aprovada:
 - [x] Medir cores nas referências e testar fontes livres (`docs/design/spec.md`, aprovada)
 - [x] Base comum: textura, bordas pinceladas, moldura e ícones (`026-visual-base.md`)
 - [x] Roda de criação (`027-visual-roda.md`)
-- [ ] Menu, índice de tópicos e página do tópico
+- [x] Menu, índice de tópicos e página do tópico (`028-visual-telas.md`, falta o dono conferir)
 
 Decidido (2026-12-02):
 - Desktop: menu lateral no lugar das abas do topo; no celular as abas continuam embaixo.

@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
-import { Button } from '../components/Button';
 import { signOut } from '../features/auth/api';
 import { syncTimezone } from '../features/decks/timezone';
 import { QuickCreate } from '../features/quick-create/QuickCreate';
@@ -40,31 +39,47 @@ export function Shell() {
   };
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 flex-1 items-center justify-center px-4 font-sub font-semibold md:flex-none ${
+    `flex min-h-11 items-center max-md:flex-1 max-md:justify-center max-md:px-2 max-md:font-sub max-md:font-semibold md:font-menu md:text-4xl md:tracking-wide md:uppercase md:focus-visible:outline-white ${
       isActive
-        ? 'border-yellow text-yellow max-md:border-t-2 md:border-b-2'
-        : 'text-gray hover:text-white'
+        ? 'max-md:border-t-2 max-md:border-yellow max-md:text-yellow md:text-white'
+        : 'max-md:text-gray md:text-black md:hover:text-white'
     }`;
 
+  // A página do tópico usa duas colunas no desktop; as demais ficam numa coluna de leitura.
+  const wide = location.pathname.startsWith('/topics/');
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between gap-4 border-b border-gray/30 px-4 py-2">
-        <span className="font-topic text-xl tracking-wide uppercase">{t.appName}</span>
+    <div className="flex min-h-dvh flex-col md:pl-72">
+      <header className="flex items-center justify-between gap-4 max-md:border-b max-md:border-gray/30 max-md:px-4 max-md:py-2 md:menu-panel md:fixed md:inset-y-0 md:left-0 md:z-10 md:w-72 md:flex-col md:items-start md:justify-start md:overflow-y-auto md:py-8 md:pr-12 md:pl-8">
+        <span className="font-topic text-xl tracking-wide uppercase md:text-3xl md:text-black">
+          {t.appName}
+        </span>
         <nav
           aria-label="Principal"
-          className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:flex max-md:border-t max-md:border-gray/30 max-md:bg-black md:flex md:flex-1"
+          className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:flex max-md:border-t max-md:border-gray/30 max-md:bg-black md:mt-auto md:flex md:flex-col"
         >
-          {tabs.map((tab) => (
-            <NavLink key={tab.to} to={tab.to} end className={tabClass}>
+          {tabs.map((tab, i) => (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              end
+              className={(state) => `${tabClass(state)} ${i % 2 ? 'md:ml-6' : ''}`}
+            >
               {tab.label}
             </NavLink>
           ))}
         </nav>
-        <Button variant="ghost" onClick={() => void logout()}>
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="min-h-11 px-2 font-sub font-semibold hover:text-yellow md:px-0 md:font-menu md:text-4xl md:font-normal md:tracking-wide md:text-black md:uppercase md:hover:text-white md:focus-visible:outline-white"
+        >
           {t.auth.signOut}
-        </Button>
+        </button>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-36 md:pb-24">
+      <main
+        className={`mx-auto w-full flex-1 p-4 pb-36 md:p-8 md:pb-24 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}
+      >
         <Outlet />
       </main>
       <QuickCreate />

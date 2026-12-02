@@ -26,14 +26,16 @@ export function FavoritesPanel() {
   ];
 
   return (
-    <nav aria-label={t.tags.favorites} className="flex flex-col gap-2">
-      <h2 className="text-sm text-gray"><Icon name="star" filled /> {t.tags.favorites}</h2>
+    <nav aria-label={t.tags.favorites} className="ink-panel flex flex-col gap-2 p-4">
+      <h2 className="text-sm text-gray">
+        <Icon name="star" filled /> {t.tags.favorites}
+      </h2>
       <ul className="flex flex-wrap gap-2">
         {links.map((l) => (
           <li key={l.key}>
             <Link
               to={l.to}
-              className="flex min-h-11 items-center gap-2 rounded-panel border border-gray/30 bg-panel px-3 font-sub font-semibold hover:border-yellow hover:text-yellow"
+              className="flex min-h-11 items-center gap-2 bg-row px-3 font-sub font-semibold hover:text-yellow"
             >
               <span className="max-w-56 truncate">{l.title}</span>
               <span className="text-xs font-normal text-gray uppercase">{l.kind}</span>

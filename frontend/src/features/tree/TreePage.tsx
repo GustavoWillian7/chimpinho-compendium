@@ -49,13 +49,15 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
   const [mode, setMode] = useState<'idle' | 'rename' | 'child'>('idle');
   const { confirm, dialog } = useConfirm();
   const hasChildren = node.children.length > 0;
-  const titleClass =
-    depth === 0 ? 'font-topic text-2xl tracking-wide uppercase' : 'font-sub text-lg font-semibold';
+  const titleClass = depth === 0 ? 'text-xl font-bold' : 'text-lg';
 
   return (
     <li>
       {dialog}
-      <div className="flex items-center gap-1" style={{ paddingLeft: depth * 16 }}>
+      <div
+        className="group mb-1 flex items-center gap-1 bg-row/70 focus-within:bg-row hover:bg-row"
+        style={{ paddingLeft: depth * 16 }}
+      >
         {hasChildren ? (
           <button
             type="button"
@@ -67,7 +69,9 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
             {open ? '▾' : '▸'}
           </button>
         ) : (
-          <span aria-hidden className="w-8" />
+          <span aria-hidden className="w-8 text-center text-gray">
+            <Icon name="note" />
+          </span>
         )}
         {mode === 'rename' ? (
           <div className="flex-1">
@@ -83,39 +87,41 @@ function TreeItem({ node, depth, m }: { node: TopicNode; depth: number; m: Mutat
           <>
             <Link
               to={`/topics/${node.id}`}
-              className={`min-h-11 flex-1 truncate py-2 hover:text-yellow ${titleClass}`}
+              className={`min-h-11 flex-1 truncate py-2 font-sub hover:text-yellow ${titleClass}`}
             >
               {node.title}
             </Link>
-            <button
-              type="button"
-              aria-label={`${t.tree.newChild}: ${node.title}`}
-              onClick={() => {
-                setOpen(true);
-                setMode('child');
-              }}
-              className="min-h-11 min-w-11 text-yellow"
-            >
-              <Icon name="plus" />
-            </button>
-            <button
-              type="button"
-              aria-label={`${t.tree.rename}: ${node.title}`}
-              onClick={() => setMode('rename')}
-              className="min-h-11 min-w-11 text-gray hover:text-yellow"
-            >
-              <Icon name="edit" />
-            </button>
-            <button
-              type="button"
-              aria-label={`${t.tree.delete}: ${node.title}`}
-              onClick={async () => {
-                if (await confirm(t.tree.confirmDelete(node.title))) m.remove.mutate(node.id);
-              }}
-              className="min-h-11 min-w-11 text-gray hover:text-white"
-            >
-              <Icon name="close" />
-            </button>
+            <span className="flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+              <button
+                type="button"
+                aria-label={`${t.tree.newChild}: ${node.title}`}
+                onClick={() => {
+                  setOpen(true);
+                  setMode('child');
+                }}
+                className="min-h-11 min-w-11 text-gray hover:text-yellow"
+              >
+                <Icon name="plus" />
+              </button>
+              <button
+                type="button"
+                aria-label={`${t.tree.rename}: ${node.title}`}
+                onClick={() => setMode('rename')}
+                className="min-h-11 min-w-11 text-gray hover:text-yellow"
+              >
+                <Icon name="edit" />
+              </button>
+              <button
+                type="button"
+                aria-label={`${t.tree.delete}: ${node.title}`}
+                onClick={async () => {
+                  if (await confirm(t.tree.confirmDelete(node.title))) m.remove.mutate(node.id);
+                }}
+                className="min-h-11 min-w-11 text-gray hover:text-white"
+              >
+                <Icon name="close" />
+              </button>
+            </span>
           </>
         )}
       </div>
@@ -149,34 +155,38 @@ export function TreePage() {
     <section className="flex flex-col gap-4">
       <TodayPanel />
       <FavoritesPanel />
-      <div className="flex items-center justify-between">
-        <h1 className="font-topic text-4xl tracking-wide text-red uppercase">{t.tree.title}</h1>
-        <Button onClick={() => setAdding(true)}>{t.tree.newTopic}</Button>
+      <div className="ink-panel flex flex-col gap-4 p-4 sm:p-8">
+        <h1 className="title-frame mx-1 py-3 text-center font-topic text-4xl tracking-wide uppercase">
+          {t.tree.title}
+        </h1>
+        <Button variant="ghost" className="self-end" onClick={() => setAdding(true)}>
+          {t.tree.newTopic}
+        </Button>
+        {adding && (
+          <TitleForm
+            onCancel={() => setAdding(false)}
+            onSubmit={(title) =>
+              m.create.mutate({ title, parentId: null }, { onSuccess: () => setAdding(false) })
+            }
+          />
+        )}
+        {isPending && <p className="text-gray">{t.loading}</p>}
+        {isError && (
+          <p role="alert" className="text-yellow">
+            {t.auth.generic}
+          </p>
+        )}
+        {data && data.length === 0 && !adding && (
+          <p className="font-text text-gray">{t.tree.empty}</p>
+        )}
+        {data && data.length > 0 && (
+          <ul className="border-y border-gray/50 py-2">
+            {data.map((n) => (
+              <TreeItem key={n.id} node={n} depth={0} m={m} />
+            ))}
+          </ul>
+        )}
       </div>
-      {adding && (
-        <TitleForm
-          onCancel={() => setAdding(false)}
-          onSubmit={(title) =>
-            m.create.mutate({ title, parentId: null }, { onSuccess: () => setAdding(false) })
-          }
-        />
-      )}
-      {isPending && <p className="text-gray">{t.loading}</p>}
-      {isError && (
-        <p role="alert" className="text-yellow">
-          {t.auth.generic}
-        </p>
-      )}
-      {data && data.length === 0 && !adding && (
-        <p className="font-text text-gray">{t.tree.empty}</p>
-      )}
-      {data && data.length > 0 && (
-        <ul className="border-y border-gray/30 py-2">
-          {data.map((n) => (
-            <TreeItem key={n.id} node={n} depth={0} m={m} />
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

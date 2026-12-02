@@ -207,6 +207,12 @@ export const t = {
       confirmLabel: 'Esvaziar',
     },
   },
+  history: {
+    title: 'Histórico',
+    hint: 'Uma versão é guardada no máximo a cada 10 minutos de edição, até 50 por nota.',
+    empty: 'Nenhuma versão anterior ainda.',
+    restore: 'Restaurar esta versão',
+  },
   data: {
     title: 'Seus dados',
     hint: 'O JSON é o backup que dá para importar de volta. O Markdown serve para ler fora do app. A lixeira e os anexos não entram.',

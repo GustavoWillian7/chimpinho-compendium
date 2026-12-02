@@ -37,3 +37,12 @@ export const deleteNote = (id: string) => api('DELETE', `/api/v1/items/${id}`);
 export type MoveNote = { nodeId?: string; beforeId?: string; afterId?: string };
 export const moveNote = (id: string, to: MoveNote) =>
   api<NoteSummary>('POST', `/api/v1/items/${id}/move`, to);
+
+export type VersionSummary = { id: string; title: string; createdAt: string };
+
+export const listVersions = (id: string) =>
+  api<VersionSummary[]>('GET', `/api/v1/items/${id}/versions`);
+export const getVersion = (id: string, versionId: string) =>
+  api<VersionSummary & { text: string }>('GET', `/api/v1/items/${id}/versions/${versionId}`);
+export const restoreVersion = (id: string, versionId: string) =>
+  api<Note>('POST', `/api/v1/items/${id}/versions/${versionId}/restore`);

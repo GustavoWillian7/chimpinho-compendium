@@ -61,6 +61,34 @@ describe('NotePage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Salvo');
   });
 
+  it('restaura uma versão e mostra o conteúdo dela no editor', async () => {
+    const old = { id: 'v1', title: 'Antiga', createdAt: '2026-11-20T12:00:00Z' };
+    const doc = {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Texto de antes' }] }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        let body: unknown = note;
+        if (url === '/api/v1/tags') body = [];
+        else if (url.endsWith('/restore')) body = { ...note, title: 'Antiga', content: doc };
+        else if (url.endsWith('/versions')) body = [old];
+        else if (url.endsWith('/versions/v1')) body = { ...old, text: 'prévia' };
+        return new Response(JSON.stringify(body));
+      }),
+    );
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Histórico' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Antiga/ }));
+    expect(await screen.findByText('prévia')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Restaurar esta versão' }));
+
+    expect(await screen.findByDisplayValue('Antiga')).toBeInTheDocument();
+    expect(await screen.findByText('Texto de antes')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Salvo');
+  });
+
   it('salva o título sozinho depois de editar', async () => {
     const writes = mockApi();
     renderPage();

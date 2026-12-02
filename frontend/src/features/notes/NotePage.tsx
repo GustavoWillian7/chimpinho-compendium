@@ -7,12 +7,13 @@ import { Button } from '../../components/Button';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { itemPath } from '../../lib/paths';
 import { t } from '../../lib/strings';
-import { updateNote, type Note } from './api';
+import { restoreVersion, updateNote, type Note } from './api';
 import { clearDraft, loadDraft, saveDraft } from './drafts';
 import { FavoriteButton } from '../tags/FavoriteButton';
 import { TagEditor } from '../tags/TagEditor';
 import { useItemFavorite } from '../tags/useTags';
 import { notesKey, useNote, useNoteMutations } from './useNotes';
+import { VersionHistory } from './VersionHistory';
 
 type Status = 'saved' | 'dirty' | 'saving' | 'error';
 type Patch = { title?: string; content?: JSONContent };
@@ -119,6 +120,7 @@ function NoteEditor({ note }: { note: Note }) {
   const [status, setStatus] = useState<Status>(draft ? 'dirty' : 'saved');
   const pending = useRef<Patch>(draft ?? {});
   const timer = useRef<number | undefined>(undefined);
+  const [history, setHistory] = useState(false);
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current);
@@ -182,6 +184,16 @@ function NoteEditor({ note }: { note: Note }) {
     m.remove.mutate(note.id, { onSuccess: () => navigate(`/topics/${note.nodeId}`) });
   };
 
+  const restore = async (versionId: string) => {
+    // Grava o que falta antes, para essa edição também virar versão.
+    await flush();
+    if (Object.keys(pending.current).length > 0) throw new Error('unsaved');
+    const restored = await restoreVersion(note.id, versionId);
+    editor?.commands.setContent(restored.content, { emitUpdate: false });
+    setTitle(restored.title);
+    void qc.invalidateQueries({ queryKey: notesKey(note.nodeId) });
+  };
+
   const statusText = {
     saved: t.notes.saved,
     saving: t.notes.saving,
@@ -216,10 +228,18 @@ function NoteEditor({ note }: { note: Note }) {
         <p role="status" className={status === 'error' ? 'text-yellow' : 'text-gray'}>
           {statusText}
         </p>
-        <Button variant="ghost" onClick={() => void remove()}>
-          {t.notes.delete}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="ghost" aria-expanded={history} onClick={() => setHistory(!history)}>
+            {t.history.title}
+          </Button>
+          <Button variant="ghost" onClick={() => void remove()}>
+            {t.notes.delete}
+          </Button>
+        </div>
       </div>
+      {history && (
+        <VersionHistory noteId={note.id} disabled={status === 'saving'} onRestore={restore} />
+      )}
     </section>
   );
 }

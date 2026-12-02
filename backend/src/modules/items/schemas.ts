@@ -102,3 +102,4 @@ export const moveItemSchema = z.object({
 
 export const itemParamsSchema = z.object({ id: z.string().uuid() });
 export const nodeItemsParamsSchema = z.object({ nodeId: z.string().uuid() });
+export const versionParamsSchema = z.object({ id: z.string().uuid(), versionId: z.string().uuid() });

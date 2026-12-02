@@ -6,6 +6,7 @@ import { ItemError, ItemService } from './service.js';
 import {
   createItemSchema,
   itemParamsSchema,
+  versionParamsSchema,
   moveItemSchema,
   nodeItemsParamsSchema,
   updateItemSchema,
@@ -35,8 +36,26 @@ function created(reply: FastifyReply, data: unknown) {
   return data;
 }
 
-export async function itemsRoutes(app: FastifyInstance, opts: { db: Database; auth: Auth }) {
-  const service = new ItemService(opts.db, opts.auth);
+export async function itemsRoutes(
+  app: FastifyInstance,
+  opts: { db: Database; auth: Auth; clock?: () => Date },
+) {
+  const service = new ItemService(opts.db, opts.auth, opts.clock);
+
+  app.get('/api/v1/items/:id/versions', async (request) => {
+    const { id } = parse(itemParamsSchema, request.params);
+    return service.listVersions(makeHeaders(request), id);
+  });
+
+  app.get('/api/v1/items/:id/versions/:versionId', async (request) => {
+    const { id, versionId } = parse(versionParamsSchema, request.params);
+    return service.getVersion(makeHeaders(request), id, versionId);
+  });
+
+  app.post('/api/v1/items/:id/versions/:versionId/restore', async (request) => {
+    const { id, versionId } = parse(versionParamsSchema, request.params);
+    return service.restoreVersion(makeHeaders(request), id, versionId);
+  });
 
   app.get('/api/v1/nodes/:nodeId/items', async (request) => {
     const { nodeId } = parse(nodeItemsParamsSchema, request.params);

@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { Auth } from '../../auth.js';
 import type { Database } from '../../db/client.js';
 import { keyBetween } from '../nodes/fractional-index.js';
 import { createNodeRepository } from '../nodes/repository.js';
 import { extractItemText } from './extract-text.js';
 import { createItemRepository, type ItemRow, type ItemSummaryRow } from './repository.js';
+import { createVersionRepository, VERSION_INTERVAL_MS } from './versions.js';
 import { createTagRepository, type TagRef } from '../tags/repository.js';
 import type { ChecklistContent, ItemContent, ItemSettings } from '../../db/schema/index.js';
 import { CONTENT_KIND, DEFAULT_NEW_PER_DAY, type ItemType } from './schemas.js';
@@ -38,14 +40,17 @@ export class ItemService {
   private repo: ReturnType<typeof createItemRepository>;
   private nodes: ReturnType<typeof createNodeRepository>;
   private tags: ReturnType<typeof createTagRepository>;
+  private versions: ReturnType<typeof createVersionRepository>;
 
   constructor(
     db: Database,
     private auth: Auth,
+    private clock: () => Date = () => new Date(),
   ) {
     this.repo = createItemRepository(db);
     this.nodes = createNodeRepository(db);
     this.tags = createTagRepository(db);
+    this.versions = createVersionRepository(db);
   }
 
   private async requireSession(headers: Headers) {
@@ -120,7 +125,7 @@ export class ItemService {
     const user = await this.requireSession(headers);
     let settings: ItemSettings | undefined;
     let current: ItemRow | undefined;
-    if (input.settings !== undefined || input.content !== undefined) {
+    if (input.settings !== undefined || input.content !== undefined || input.title !== undefined) {
       current = await this.repo.findById(id, user.id);
       if (!current) throw new ItemError('not_found', 404);
     }
@@ -136,6 +141,7 @@ export class ItemService {
       ...(input.title !== undefined && { title: input.title }),
       ...(input.content !== undefined && { content: input.content, contentText: extractItemText(input.content) }),
     };
+    if (current) await this.keepVersion(user.id, current, input);
     // Checklist que acabou de ficar completa: registra o evento (reutilizável, pode repetir após desmarcar).
     const completed = isComplete(input.content) && !isComplete(current?.content);
     const row = completed
@@ -185,6 +191,73 @@ export class ItemService {
     const row = await this.repo.softDelete(id, user.id);
     if (!row) throw new ItemError('not_found', 404);
     return { id: row.id, deletedAt: row.deletedAt };
+  }
+
+  /**
+   * Antes de uma edição de nota, guarda o estado anterior, no máximo uma vez
+   * por intervalo (ou sempre, com `force`). Nota ainda vazia não gera versão.
+   */
+  private async keepVersion(
+    userId: string,
+    current: ItemRow,
+    next: { title?: string; content?: ItemContent },
+    force = false,
+  ) {
+    if (current.type !== 'note' || current.contentText === '') return;
+    const changed =
+      (next.title !== undefined && next.title !== current.title) ||
+      (next.content !== undefined && !isDeepStrictEqual(next.content, current.content));
+    if (!changed) return;
+    const now = this.clock();
+    const [last] = await this.versions.list(userId, current.id);
+    if (!force && last && now.getTime() - last.createdAt.getTime() < VERSION_INTERVAL_MS) return;
+    await this.versions.add({
+      userId,
+      itemId: current.id,
+      title: current.title,
+      content: current.content,
+      createdAt: now,
+    });
+  }
+
+  private async requireNote(userId: string, id: string) {
+    const row = await this.repo.findById(id, userId);
+    if (!row || row.type !== 'note') throw new ItemError('not_found', 404);
+    return row;
+  }
+
+  private async requireVersion(userId: string, id: string, versionId: string) {
+    const version = await this.versions.find(userId, id, versionId);
+    if (!version) throw new ItemError('not_found', 404);
+    return version;
+  }
+
+  async listVersions(headers: Headers, id: string) {
+    const user = await this.requireSession(headers);
+    await this.requireNote(user.id, id);
+    return this.versions.list(user.id, id);
+  }
+
+  async getVersion(headers: Headers, id: string, versionId: string) {
+    const user = await this.requireSession(headers);
+    await this.requireNote(user.id, id);
+    const v = await this.requireVersion(user.id, id, versionId);
+    return { id: v.id, title: v.title, createdAt: v.createdAt, text: extractItemText(v.content) };
+  }
+
+  /** O estado atual vira uma versão antes, então restaurar pode ser desfeito. */
+  async restoreVersion(headers: Headers, id: string, versionId: string) {
+    const user = await this.requireSession(headers);
+    const current = await this.requireNote(user.id, id);
+    const v = await this.requireVersion(user.id, id, versionId);
+    const next = { title: v.title, content: v.content };
+    await this.keepVersion(user.id, current, next, true);
+    const row = await this.repo.update(id, user.id, {
+      ...next,
+      contentText: extractItemText(v.content),
+    });
+    if (!row) throw new ItemError('not_found', 404);
+    return this.withTags(user.id, row);
   }
 
   private async withTags(userId: string, row: ItemRow) {

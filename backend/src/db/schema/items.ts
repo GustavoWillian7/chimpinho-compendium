@@ -71,3 +71,22 @@ export const item = pgTable(
     index('items_search_idx').using('gin', t.searchVector),
   ],
 );
+
+/** Versões anteriores de uma nota. Somem junto com o item. */
+export const itemVersion = pgTable(
+  'item_versions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => item.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    content: jsonb('content').$type<ItemContent>().notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('item_versions_item_idx').on(t.itemId, t.createdAt)],
+);

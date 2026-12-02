@@ -66,7 +66,7 @@ export async function buildApp(
 
   await app.register(authRoute, { auth });
   await app.register(nodesRoutes, { db, auth });
-  await app.register(itemsRoutes, { db, auth });
+  await app.register(itemsRoutes, { db, auth, clock: deps.clock });
   await app.register(cardsRoutes, { db, auth, clock: deps.clock });
   await app.register(searchRoutes, { db, auth });
   await app.register(tagsRoutes, { db, auth });

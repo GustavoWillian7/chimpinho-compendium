@@ -18,6 +18,8 @@ import { TagError } from './modules/tags/service.js';
 import { SearchError } from './modules/search/service.js';
 import { trashRoutes } from './modules/trash/routes.js';
 import { TrashError } from './modules/trash/service.js';
+import { transferRoutes } from './modules/transfer/routes.js';
+import { TransferError } from './modules/transfer/service.js';
 import { attachmentsRoutes } from './modules/attachments/routes.js';
 import { AttachmentError } from './modules/attachments/service.js';
 import { createS3Storage, type Storage } from './modules/attachments/storage.js';
@@ -42,7 +44,8 @@ export async function buildApp(
       error instanceof TagError ||
       error instanceof AttachmentError ||
       error instanceof SearchError ||
-      error instanceof TrashError
+      error instanceof TrashError ||
+      error instanceof TransferError
     ) {
       return reply.status(error.status).send({ error: error.code });
     }
@@ -69,6 +72,7 @@ export async function buildApp(
   await app.register(tagsRoutes, { db, auth });
   const storage = deps.storage ?? createS3Storage(env);
   await app.register(attachmentsRoutes, { db, auth, storage });
+  await app.register(transferRoutes, { db, auth });
   await app.register(trashRoutes, { db, auth, storage, clock: deps.clock });
 
   // Rota protegida de exemplo; será o padrão de todo módulo.

@@ -34,8 +34,9 @@ export function Shell() {
 
   const logout = async () => {
     await signOut();
-    qc.clear();
-    await qc.invalidateQueries({ queryKey: sessionKey });
+    // Não usar qc.clear(): ele remove a própria sessão sem avisar quem a observa.
+    qc.setQueryData(sessionKey, null);
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== sessionKey[0] });
   };
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>

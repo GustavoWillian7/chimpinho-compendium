@@ -52,10 +52,13 @@ export function Shell() {
   return (
     <div className="flex min-h-dvh flex-col md:pl-72">
       <header className="flex items-center justify-between gap-4 max-md:border-b max-md:border-gray/30 max-md:px-4 max-md:py-2 md:menu-panel md:fixed md:inset-y-0 md:left-0 md:z-10 md:w-72 md:flex-col md:items-start md:justify-start md:overflow-y-auto md:py-8 md:pr-12 md:pl-8">
-        <Emblem className="size-32 self-center text-black max-md:hidden" />
-        <span className="font-topic text-xl tracking-wide uppercase md:text-3xl md:text-black">
-          {t.appName}
-        </span>
+        {/* Emblema e nome num bloco só, para ficarem no mesmo eixo, no meio da parte vermelha. */}
+        <div className="md:-ml-2 md:flex md:w-48 md:flex-col md:items-center md:gap-4 md:text-center">
+          <Emblem className="size-32 text-black max-md:hidden" />
+          <span className="font-topic text-xl tracking-wide uppercase md:text-3xl md:text-black">
+            {t.appName}
+          </span>
+        </div>
         <nav
           aria-label="Principal"
           className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:flex max-md:border-t max-md:border-gray/30 max-md:bg-black md:mt-auto md:flex md:flex-col"

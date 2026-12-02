@@ -23,3 +23,10 @@ O backend caía ao iniciar (`Cannot use import statement outside a module` em `s
 
 ## Segunda tentativa (2026-12-02)
 A entrada passou a ser `src/server.js`, mas a função ainda a carregava como CommonJS. Pelo código do builder da Vercel, o formato vem do `package.json` do diretório de trabalho, que pode não ser `backend/`. Adicionados `package.json` com `"type": "module"` na raiz e em `backend/src/` (hipótese, a confirmar na publicação).
+
+## Causa confirmada (build da Vercel rodado na máquina)
+- Com um script `build` no backend, a Vercel montava a função a partir de `dist/`: o código ia para `src/`, mas `package.json` e `node_modules` ficavam em `backend/`.
+- O script passou a se chamar `compile`. A Vercel compila o fonte para `.mjs`, com os caminhos alinhados.
+- Os `package.json` extras da segunda tentativa foram removidos.
+- Pacote remontado localmente: `/health` respondeu 200, após trocar nos arquivos de teste um caminho com barras que só o build no Windows gera.
+- Não usar `npm run build` no backend: a Vercel o executaria.

@@ -17,3 +17,8 @@ docs/references/rdr2/
 
 # Capturas de tela (geradas)
 screenshots/
+
+.vercel
+.env*
+!.env.example
+!.env.example

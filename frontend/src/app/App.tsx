@@ -10,6 +10,7 @@ import { setUnauthorizedHandler } from '../lib/api';
 import { lazyPage } from '../lib/lazy-page';
 import { SearchPage } from '../features/search/SearchPage';
 import { TopicPage } from '../features/notes/TopicPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 import { TreePage } from '../features/tree/TreePage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Shell } from './Shell';
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
       { path: 'topics/:nodeId', element: <TopicPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'trash', element: <TrashPage /> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: 'decks/:id', element: <DeckPage /> },
       { path: 'review', element: <ReviewPage /> },
       { path: 'checklists/:id', element: <ChecklistPage /> },

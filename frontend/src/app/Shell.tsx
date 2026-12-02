@@ -11,6 +11,7 @@ const tabs = [
   { to: '/', label: t.nav.topics },
   { to: '/search', label: t.nav.search },
   { to: '/trash', label: t.nav.trash },
+  { to: '/settings', label: t.nav.settings },
 ];
 
 export function Shell() {

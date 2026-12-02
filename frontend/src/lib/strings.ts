@@ -16,7 +16,7 @@ export const t = {
     generic: 'Algo deu errado. Tente de novo.',
     expired: 'Sua sessão expirou. Entre de novo para continuar; o que não foi salvo será enviado.',
   },
-  nav: { topics: 'Tópicos', search: 'Busca', trash: 'Lixeira' },
+  nav: { topics: 'Tópicos', search: 'Busca', trash: 'Lixeira', settings: 'Ajustes' },
   search: {
     title: 'Busca',
     label: 'Buscar nas notas',
@@ -206,6 +206,17 @@ export const t = {
       message: 'Tudo o que está nela some para sempre.',
       confirmLabel: 'Esvaziar',
     },
+  },
+  data: {
+    title: 'Seus dados',
+    hint: 'O JSON é o backup que dá para importar de volta. O Markdown serve para ler fora do app. A lixeira e os anexos não entram.',
+    exportJson: 'Baixar backup (JSON)',
+    exportMarkdown: 'Baixar Markdown (.zip)',
+    import: 'Importar um backup (.json)',
+    invalid: 'Esse arquivo não é um backup válido.',
+    imported: (topics: number, items: number, cards: number, inTrash: number) =>
+      `Importados: ${topics} tópicos, ${items} itens e ${cards} cartas.` +
+      (inTrash ? ` ${inTrash} estão na lixeira: restaure por lá.` : ''),
   },
   today: {
     title: 'Cartas para hoje',

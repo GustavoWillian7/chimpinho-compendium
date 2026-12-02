@@ -52,14 +52,14 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
-**Onde paramos (2026-12-02):** Fase 3 concluída e conferida pelo dono no navegador (ver `025-conferencia-fase3.md`), publicada na `main`. A **Fase 4 fica para mais tarde**, por decisão do dono. Pendente: mobile (360 px), PWA offline e UI de anexos (R2 real).
+**Onde paramos (2026-12-02):** ajuste visual RDR2 implementado e publicado (`026` a `028`). Falta o dono conferir os detalhes e comparar com as referências. A **Fase 4 fica para mais tarde**. Pendente: mobile (360 px, aparelho real), PWA offline e UI de anexos (R2 real).
 
-**Próximo passo — Ajuste visual (RDR2)**, quando o dono retomar. Plano em `docs/design/plano-ajuste-telas.md`; diferenças em `docs/design/auditoria.md` (Fase 0 feita, nada do visual alterado).
+**Ajuste visual (RDR2)**. Plano em `docs/design/plano-ajuste-telas.md`; diferenças em `docs/design/auditoria.md` (Fase 0 feita, nada do visual alterado).
 Ordem aprovada:
 - [x] Medir cores nas referências e testar fontes livres (`docs/design/spec.md`, aprovada)
 - [x] Base comum: textura, bordas pinceladas, moldura e ícones (`026-visual-base.md`)
 - [x] Roda de criação (`027-visual-roda.md`)
-- [x] Menu, índice de tópicos e página do tópico (`028-visual-telas.md`, falta o dono conferir)
+- [x] Menu, índice de tópicos e página do tópico (`028-visual-telas.md`, primeira impressão aprovada; detalhes a conferir)
 
 Decidido (2026-12-02):
 - Desktop: menu lateral no lugar das abas do topo; no celular as abas continuam embaixo.

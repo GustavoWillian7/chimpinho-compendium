@@ -9,7 +9,7 @@ Data: 2026-12-02.
 - Celular: nome do item em linha própria, sem corte.
 
 ## Verificação
-Typecheck, lint, testes e capturas (1920 e 360 px, Chrome de desktop). Falta o dono conferir no navegador e em um celular de verdade.
+Typecheck, lint, testes e capturas (1920 e 360 px, Chrome de desktop). Primeira impressão do dono no navegador (2026-12-02): ótima, lembrou o jogo. Detalhes, comparação com as referências e celular de verdade ainda não conferidos.
 
 ## Pendências
 - Sem emblema no menu (M4) e sem cantos ornamentados na moldura.

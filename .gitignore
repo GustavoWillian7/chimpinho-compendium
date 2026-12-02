@@ -14,3 +14,6 @@ docs/references/rdr2/
 
 # Dados locais do PGlite
 .data/
+
+# Capturas de tela (geradas)
+screenshots/

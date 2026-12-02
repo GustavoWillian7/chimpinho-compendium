@@ -11,6 +11,7 @@ import { lazyPage } from '../lib/lazy-page';
 import { SearchPage } from '../features/search/SearchPage';
 import { TopicPage } from '../features/notes/TopicPage';
 import { TreePage } from '../features/tree/TreePage';
+import { TrashPage } from '../features/trash/TrashPage';
 import { Shell } from './Shell';
 
 const queryClient = new QueryClient({
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { index: true, element: <TreePage /> },
       { path: 'topics/:nodeId', element: <TopicPage /> },
       { path: 'search', element: <SearchPage /> },
+      { path: 'trash', element: <TrashPage /> },
       { path: 'decks/:id', element: <DeckPage /> },
       { path: 'review', element: <ReviewPage /> },
       { path: 'checklists/:id', element: <ChecklistPage /> },

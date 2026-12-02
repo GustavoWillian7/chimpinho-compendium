@@ -16,7 +16,7 @@ export const t = {
     generic: 'Algo deu errado. Tente de novo.',
     expired: 'Sua sessão expirou. Entre de novo para continuar; o que não foi salvo será enviado.',
   },
-  nav: { topics: 'Tópicos', search: 'Busca' },
+  nav: { topics: 'Tópicos', search: 'Busca', trash: 'Lixeira' },
   search: {
     title: 'Busca',
     label: 'Buscar nas notas',
@@ -34,7 +34,7 @@ export const t = {
     delete: 'Apagar',
     confirmDelete: (title: string) => ({
       title: 'Apagar tópico?',
-      message: `“${title}” e tudo dentro dele (subtópicos, notas, decks, checklists e links) serão apagados.`,
+      message: `“${title}” e tudo dentro dele (subtópicos, notas, decks, checklists e links) serão apagados. Dá para restaurar pela lixeira por 30 dias.`,
       confirmLabel: 'Apagar',
     }),
     expand: 'Expandir',
@@ -50,7 +50,7 @@ export const t = {
     delete: 'Apagar nota',
     confirmDelete: (title: string) => ({
       title: 'Apagar nota?',
-      message: `A nota “${title}” será apagada.`,
+      message: `A nota “${title}” será apagada. Dá para restaurar pela lixeira por 30 dias.`,
       confirmLabel: 'Apagar',
     }),
     moveUp: 'Subir',
@@ -84,7 +84,7 @@ export const t = {
     delete: 'Apagar deck',
     confirmDelete: (title: string) => ({
       title: 'Apagar deck?',
-      message: `O deck “${title}” e todas as cartas dele serão apagados.`,
+      message: `O deck “${title}” e todas as cartas dele serão apagados. Dá para restaurar pela lixeira por 30 dias.`,
       confirmLabel: 'Apagar',
     }),
     cardsCount: (n: number) => (n === 1 ? '1 carta' : `${n} cartas`),
@@ -102,7 +102,7 @@ export const t = {
     deleteCard: 'Apagar carta',
     confirmDeleteCard: (front: string) => ({
       title: 'Apagar carta?',
-      message: `A carta “${front}” será apagada.`,
+      message: `A carta “${front}” será apagada. Dá para restaurar pela lixeira por 30 dias.`,
       confirmLabel: 'Apagar',
     }),
     noCards: 'Nenhuma carta ainda. Adicione a primeira abaixo.',
@@ -144,7 +144,7 @@ export const t = {
     delete: 'Apagar checklist',
     confirmDelete: (title: string) => ({
       title: 'Apagar checklist?',
-      message: `A checklist “${title}” será apagada.`,
+      message: `A checklist “${title}” será apagada. Dá para restaurar pela lixeira por 30 dias.`,
       confirmLabel: 'Apagar',
     }),
     progress: (done: number, total: number) => `${done} de ${total}`,
@@ -177,11 +177,35 @@ export const t = {
     delete: 'Apagar link',
     confirmDelete: (title: string) => ({
       title: 'Apagar link?',
-      message: `O link “${title}” será apagado.`,
+      message: `O link “${title}” será apagado. Dá para restaurar pela lixeira por 30 dias.`,
       confirmLabel: 'Apagar',
     }),
     invalidUrl: 'Endereço inválido. Use um link que comece com http:// ou https://.',
     saved: 'Salvo',
+  },
+  trash: {
+    title: 'Lixeira',
+    hint: 'O que você apaga fica aqui por 30 dias e depois some de vez.',
+    nothing: 'A lixeira está vazia.',
+    card: 'carta',
+    from: (place: string) => `em ${place}`,
+    daysLeft: (n: number) => (n === 1 ? 'resta 1 dia' : `restam ${n} dias`),
+    blocked: (title: string) => `Restaure antes o tópico “${title}”.`,
+    restore: 'Restaurar',
+    remove: 'Apagar de vez',
+    empty: 'Esvaziar',
+    confirmRemove: (title: string, topic: boolean) => ({
+      title: 'Apagar de vez?',
+      message: topic
+        ? `“${title}” e tudo dentro dele, inclusive o que foi apagado antes, somem para sempre.`
+        : `“${title}” some para sempre.`,
+      confirmLabel: 'Apagar de vez',
+    }),
+    confirmEmpty: {
+      title: 'Esvaziar a lixeira?',
+      message: 'Tudo o que está nela some para sempre.',
+      confirmLabel: 'Esvaziar',
+    },
   },
   today: {
     title: 'Cartas para hoje',

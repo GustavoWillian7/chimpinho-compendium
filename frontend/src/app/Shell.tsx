@@ -10,6 +10,7 @@ import { t } from '../lib/strings';
 const tabs = [
   { to: '/', label: t.nav.topics },
   { to: '/search', label: t.nav.search },
+  { to: '/trash', label: t.nav.trash },
 ];
 
 export function Shell() {

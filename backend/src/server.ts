@@ -25,4 +25,9 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) {
   process.on(signal, () => void shutdown());
 }
 
-await app.listen({ port: env.PORT, host: '0.0.0.0' });
+// Sem await: a Vercel intercepta o listen e, esperando por ele, a função nunca termina de subir.
+app.listen({ port: env.PORT, host: '0.0.0.0' }, (error) => {
+  if (!error) return;
+  app.log.error(error);
+  process.exit(1);
+});

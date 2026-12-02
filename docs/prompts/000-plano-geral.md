@@ -32,11 +32,11 @@
 - [x] Mover, reordenar e apagar notas pela lista do tópico — ver `013-fase1-acoes-notas.md` (conferido no desktop, 2026-12-01)
 - [x] Editor carregado sob demanda (bundle inicial 710 → 300 kB) — ver `014-fase1-bundle.md` (conferido no desktop, 2026-12-01)
 
-**Onde paramos (2026-12-01):** Fase 2 fechada e conferida no desktop pelo dono; tudo na `main`.
+**Situação em 2026-12-01:** Fase 2 fechada e conferida no desktop pelo dono; tudo na `main`.
 - Fase 1 fechada (exceto UI de anexos, que depende de configurar o bucket R2 real).
 - Conferência no desktop (2026-12-01): tudo ok; o único bug (estrela da nota) foi corrigido na 018, que também trocou o `window.confirm` por um modal no estilo RDR2.
 - **Falta conferir:** mobile (360 px, toque) e PWA offline (precisa de `build` + `preview`).
-- **Ao retomar:** decidir entre a Fase 3 (conforto e segurança) e a Fase 4 (gamificação; os eventos `card_reviewed` e `checklist_completed` já estão sendo gravados). Pendências pequenas de cada etapa estão na seção "Pendências" de cada `NNN-*.md`.
+- Escolhida a Fase 3 antes da Fase 4 (os eventos `card_reviewed` e `checklist_completed` já estão sendo gravados). Pendências pequenas de cada etapa estão na seção "Pendências" de cada `NNN-*.md`.
 
 **Fase 2 — Estudo** (concluída; conferida no desktop, falta mobile)
 - [x] Decks e flashcards com repetição espaçada (FSRS) — ver `015-fase2-decks-flashcards.md` (conferido no desktop, 2026-12-01)
@@ -48,7 +48,11 @@
 **Fase 3 — Conforto e segurança**
 - Roda de criação rápida
 - 2FA TOTP, recuperação de senha
-- Exportar/importar, lixeira, histórico de versões
+- [x] Lixeira — ver `019-fase3-lixeira.md` (não conferida no navegador)
+- [ ] Exportar/importar (JSON + Markdown .zip)
+- [ ] Histórico de versões
+
+**Onde paramos (2026-12-02):** Fase 3 em andamento, na ordem dados → segurança → roda. Próximo: conferir a lixeira no navegador e fazer exportar/importar.
 
 **Fase 4 — Progresso e gamificação** (depois da Fase 2)
 - Perfil do "personagem": nome, patente/título, nível, barra de XP ("100/200 para o próximo nível") e recompensas a descobrir

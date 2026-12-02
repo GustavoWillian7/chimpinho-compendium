@@ -16,7 +16,7 @@
 
 ## Regras
 1. Toda tabela tem `id` UUID, `user_id`, `created_at`, `updated_at`.
-2. Exclusão é *soft delete* (`deleted_at`); lixeira purgada após 30 dias.
+2. Exclusão é *soft delete* (`deleted_at`); lixeira purgada após 30 dias. `trash_id` (nodes e items) agrupa o que foi apagado junto com um tópico.
 3. Árvore: `parent_id` + `path` materializado; mover um node atualiza o `path` dos descendentes em transação.
 4. Ordenação manual por `position` (fractional index), sem renumerar irmãos.
 5. Conteúdo de nota guardado como JSON do Tiptap; exportação em Markdown deve ser sempre possível.

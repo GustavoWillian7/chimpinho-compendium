@@ -1,3 +1,4 @@
+/* global process, URL, document, console */
 // Capturas das telas num ambiente descartável (portas 3999 e 5999).
 // Uso: npm run screenshot [-- <tela> ...]   Saída: screenshots/atual/<tela>-<viewport>.png
 import { spawn } from 'node:child_process';

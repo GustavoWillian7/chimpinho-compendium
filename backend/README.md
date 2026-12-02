@@ -40,7 +40,7 @@ src/
   plugins/auth-route.ts  ponte Fastify ↔ Better Auth
   modules/               nodes, items, cards, tags, attachments, search (routes → service → repository)
   auth.ts              configuração do Better Auth
-  app.ts               buildApp(): helmet, cors, rate-limit, rotas
+  build-app.ts         buildApp(): helmet, cors, rate-limit, rotas
   server.ts            entrypoint
   scripts/             create-user
 tests/                 testes de integração (HTTP real)

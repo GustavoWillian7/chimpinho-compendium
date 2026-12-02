@@ -2,7 +2,7 @@
  * Servidor descartável para as capturas de tela: banco em memória e um usuário
  * de exemplo. Não lê o .env nem toca em backend/.data.
  */
-import { buildApp } from '../app.js';
+import { buildApp } from '../build-app.js';
 import { createAuth } from '../auth.js';
 import { loadEnv } from '../config/env.js';
 import { createDb } from '../db/client.js';

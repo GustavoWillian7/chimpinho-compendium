@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildApp } from '../src/app.js';
+import { buildApp } from '../src/build-app.js';
 import { createAuth } from '../src/auth.js';
 import { loadEnv } from '../src/config/env.js';
 import { createDb, type DbHandle } from '../src/db/client.js';

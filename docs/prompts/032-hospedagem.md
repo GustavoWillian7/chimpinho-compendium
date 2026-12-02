@@ -17,3 +17,6 @@ Data: 2026-12-02. Decisão do dono: custo zero. Escolhida a Vercel Hobby, no mes
 ## Não verificado
 Nada foi testado na Vercel: `vercel.json`, build dos serviços e região no plano gratuito só se confirmam na publicação.
 Limite geral de requisições continua em memória, por instância.
+
+## Primeira publicação (2026-12-02)
+O backend caía ao iniciar (`Cannot use import statement outside a module` em `src/app.js`). A Vercel escolhe `src/app.ts` antes de `src/server.ts` como entrada do Fastify. `app.ts` virou `build-app.ts` e `server.ts` passou a importar `fastify`. Falta confirmar na publicação.

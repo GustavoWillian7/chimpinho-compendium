@@ -1,4 +1,6 @@
-import { buildApp } from './app.js';
+// A Vercel acha a entrada do Fastify pelo import: este arquivo precisa citar o pacote.
+import 'fastify';
+import { buildApp } from './build-app.js';
 import { loadEnv } from './config/env.js';
 import { createDb } from './db/client.js';
 

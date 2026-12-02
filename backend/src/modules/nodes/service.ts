@@ -138,7 +138,7 @@ export class NodeService {
     if (!row) throw new NodeError('not_found', 404);
     await this.db.transaction(async (tx) => {
       const txRepo = createNodeRepository(tx as unknown as Database);
-      await txRepo.softDeleteByPathPrefix(user.id, row.path);
+      await txRepo.softDeleteByPathPrefix(user.id, row.path, id);
       await txRepo.softDelete(id, user.id);
       await createItemRepository(tx as unknown as Database).softDeleteByNodeTree(user.id, id, row.path);
     });

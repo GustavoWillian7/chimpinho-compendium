@@ -17,6 +17,8 @@ export const node = pgTable(
     archivedAt: timestamp('archived_at'),
     favoritedAt: timestamp('favorited_at'),
     deletedAt: timestamp('deleted_at'),
+    // Apagado junto com um tópico: id do tópico apagado.
+    trashId: uuid('trash_id'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },

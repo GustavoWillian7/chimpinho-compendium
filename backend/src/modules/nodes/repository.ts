@@ -37,6 +37,7 @@ export interface UpdateNodeInput {
   archivedAt?: Date | null;
   favoritedAt?: Date | null;
   deletedAt?: Date | null;
+  trashId?: string | null;
 }
 
 export function createNodeRepository(db: Database) {
@@ -109,10 +110,11 @@ export function createNodeRepository(db: Database) {
         .set({ parentId: newParentId, position: newPosition, path: newPath, updatedAt: new Date() })
         .where(and(eq(node.id, id), eq(node.userId, userId)));
 
+      // Inclui os apagados: precisam do path certo.
       const descendants = await tx
         .select()
         .from(node)
-        .where(and(eq(node.userId, userId), like(node.path, `${oldPath}/%`), isNull(node.deletedAt)));
+        .where(and(eq(node.userId, userId), like(node.path, `${oldPath}/%`)));
 
       for (const desc of descendants) {
         const suffix = desc.path.slice(oldPath.length);
@@ -124,13 +126,13 @@ export function createNodeRepository(db: Database) {
   }
 
   async function softDelete(id: string, userId: string): Promise<NodeRow | undefined> {
-    return update(id, userId, { deletedAt: new Date() });
+    return update(id, userId, { deletedAt: new Date(), trashId: id });
   }
 
-  async function softDeleteByPathPrefix(userId: string, pathPrefix: string): Promise<void> {
+  async function softDeleteByPathPrefix(userId: string, pathPrefix: string, trashId: string): Promise<void> {
     await db
       .update(node)
-      .set({ deletedAt: new Date(), updatedAt: new Date() })
+      .set({ deletedAt: new Date(), trashId, updatedAt: new Date() })
       .where(and(eq(node.userId, userId), like(node.path, `${pathPrefix}/%`), isNull(node.deletedAt)));
   }
 

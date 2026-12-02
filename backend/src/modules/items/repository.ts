@@ -53,6 +53,7 @@ export function createItemRepository(db: Database) {
         settings: item.settings,
         favoritedAt: item.favoritedAt,
         deletedAt: item.deletedAt,
+        trashId: item.trashId,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
         linkUrl: sql<string | null>`case when ${item.type} = 'link' then ${item.content}->>'url' end`,
@@ -119,7 +120,7 @@ export function createItemRepository(db: Database) {
       .where(and(eq(node.userId, userId), or(eq(node.id, nodeId), like(node.path, `${nodePath}/%`))));
     await db
       .update(item)
-      .set({ deletedAt: new Date(), updatedAt: new Date() })
+      .set({ deletedAt: new Date(), trashId: nodeId, updatedAt: new Date() })
       .where(and(eq(item.userId, userId), isNull(item.deletedAt), inArray(item.nodeId, treeNodeIds)));
   }
 

@@ -16,6 +16,8 @@ import { searchRoutes } from './modules/search/routes.js';
 import { tagsRoutes } from './modules/tags/routes.js';
 import { TagError } from './modules/tags/service.js';
 import { SearchError } from './modules/search/service.js';
+import { trashRoutes } from './modules/trash/routes.js';
+import { TrashError } from './modules/trash/service.js';
 import { attachmentsRoutes } from './modules/attachments/routes.js';
 import { AttachmentError } from './modules/attachments/service.js';
 import { createS3Storage, type Storage } from './modules/attachments/storage.js';
@@ -39,7 +41,8 @@ export async function buildApp(
       error instanceof CardError ||
       error instanceof TagError ||
       error instanceof AttachmentError ||
-      error instanceof SearchError
+      error instanceof SearchError ||
+      error instanceof TrashError
     ) {
       return reply.status(error.status).send({ error: error.code });
     }
@@ -64,7 +67,9 @@ export async function buildApp(
   await app.register(cardsRoutes, { db, auth, clock: deps.clock });
   await app.register(searchRoutes, { db, auth });
   await app.register(tagsRoutes, { db, auth });
-  await app.register(attachmentsRoutes, { db, auth, storage: deps.storage ?? createS3Storage(env) });
+  const storage = deps.storage ?? createS3Storage(env);
+  await app.register(attachmentsRoutes, { db, auth, storage });
+  await app.register(trashRoutes, { db, auth, storage, clock: deps.clock });
 
   // Rota protegida de exemplo; será o padrão de todo módulo.
   app.get('/api/v1/me', async (request, reply) => {

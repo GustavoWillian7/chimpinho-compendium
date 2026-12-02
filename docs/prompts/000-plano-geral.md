@@ -52,7 +52,12 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
-**Onde paramos (2026-12-02):** ajuste visual RDR2 implementado e publicado (`026` a `028`). Falta o dono conferir os detalhes e comparar com as referências. A **Fase 4 fica para mais tarde**. Pendente: mobile (360 px, aparelho real), PWA offline e UI de anexos (R2 real).
+**Onde paramos (2026-12-02):** app publicado em https://chimpinho-compendium.vercel.app (login conferido pelo dono), banco no Neon em São Paulo, ajuste visual RDR2 implementado (`026` a `032`). Próxima sessão:
+- [ ] Conferir o publicado: tópicos aparecem, F5 numa página interna, região `gru1`, tempo de resposta.
+- [ ] Ativar o 2FA (o endereço é público).
+- [ ] Testar no celular: 360 px, toque, instalar o PWA, offline.
+- [ ] Conferir os detalhes do visual contra as referências.
+Depois: anexos (R2) ou Fase 4 (gamificação), só quando o dono pedir. Sons: descartados (o dono só queria os originais do jogo, que não vão para o projeto).
 
 **Ajuste visual (RDR2)**. Plano em `docs/design/plano-ajuste-telas.md`; diferenças em `docs/design/auditoria.md` (Fase 0 feita, nada do visual alterado).
 Ordem aprovada:
@@ -100,7 +105,9 @@ Decidido (2026-12-02):
 - **Neon configurado em 2026-12-02** nesta máquina (`DATABASE_URL` no `backend/.env`, conexão direta, branch `production`, região São Paulo `aws-sa-east-1`; o primeiro projeto, em Ohio, ficava lento). Em outra máquina: mesma `DATABASE_URL` e mesmo `AUTH_SECRET` (o 2FA depende dele). Ver `030-neon.md`.
 
 ## Hospedagem
-- Vercel Hobby (gratuita), preparada em 2026-12-02; publicação pendente. Ver `032-hospedagem.md`.
+- Vercel Hobby (gratuita), projeto `chimpinho-compendium`; push na `main` publica sozinho. Ver `032-hospedagem.md`.
+- O app publicado e o local usam o **mesmo banco**: o que se apaga em um some no outro.
+- Migrações novas: rodar o backend local antes do push (a Vercel não migra).
 
 ## Riscos
 - Anexos de áudio consomem armazenamento: limitar tamanho por arquivo e monitorar cota do R2.

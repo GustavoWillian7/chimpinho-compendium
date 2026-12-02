@@ -30,3 +30,13 @@ A entrada passou a ser `src/server.js`, mas a função ainda a carregava como Co
 - Os `package.json` extras da segunda tentativa foram removidos.
 - Pacote remontado localmente: `/health` respondeu 200, após trocar nos arquivos de teste um caminho com barras que só o build no Windows gera.
 - Não usar `npm run build` no backend: a Vercel o executaria.
+
+## Resultado (2026-12-02): funcionando
+Depois da correção do `build`, os pedidos ficavam sem resposta. A linha `await app.listen(...)` passou a ser `app.listen(..., callback)` e o dono conseguiu entrar. A explicação (a Vercel intercepta o `listen` e o `await` não terminava) é a leitura mais provável, não verificada nos fontes.
+
+## Lições
+- Antes de publicar mudança no backend ou no `vercel.json`: `npx.cmd vercel@latest build --prod` e conferir o pacote.
+- O backend não pode ter script `build` (usar `compile`).
+- Em `server.ts`, não esperar o `listen`.
+- `vercel link`/`pull` criam `.vercel/` e `.env.local` na raiz (ignorados pelo git).
+

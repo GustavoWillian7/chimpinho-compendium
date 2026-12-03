@@ -4,7 +4,7 @@ Caderno pessoal de anotações e estudos com estética inspirada em Red Dead Red
 Organiza trabalho, idiomas, música etc. em uma árvore de tópicos/subtópicos, com notas, flashcards (repetição espaçada), checklists, links e anexos (inclusive áudio).
 
 ## Status
-Fase 1 (MVP) quase fechada: backend (auth, tópicos, notas, anexos, busca) e frontend (login, árvore, editor de notas, busca, PWA) prontos e conferidos no desktop. Pendente: UI de anexos (depende do bucket R2 real). Ver `docs/prompts/000-plano-geral.md`.
+Publicado em https://chimpinho-compendium.vercel.app (2026-12-03). Fases 1 a 4 entregues: notas, busca, PWA, flashcards, checklists, links, lixeira, backup, histórico, 2FA, visual RDR2 e gamificação (XP, metas, conquistas, Log e Progresso). Pendente: anexos (dependem do bucket R2 real) e Fase 5. Próximos passos em `docs/prompts/000-plano-geral.md`.
 
 ## Decisões-chave
 - Uso inicial: só do dono, **mas multiusuário-ready** (todo dado pertence a um `user_id`; cadastro público desligado por flag).

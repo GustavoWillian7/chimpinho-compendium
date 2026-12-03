@@ -52,12 +52,17 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
-**Onde paramos (2026-12-03):** Fase 4 em andamento. Publicados: perfil e XP, tela de capítulo (`033`), metas e modo de teste (`034`), testados pelo dono. Próximo, quando o dono quiser:
-- [ ] Conquistas (fixas e do usuário, grade de emblemas) — feitas, ver `035`; publicadas
-- [ ] Toasts e Log (Tarefas, Checklist, Histórico, incluindo medalhas passadas) — publicados, ver `036`
-- [ ] Hub "Progresso" e Conclusão total
-- [ ] Remover o modo de teste quando não for mais útil
-- [ ] Conferir o publicado e ativar o 2FA (não confirmado)
+**Onde paramos (2026-12-03):** funcionalidades planejadas da Fase 4 publicadas; sessão pausada pelo dono.
+- [x] Perfil e XP, tela de capítulo (`033`), metas e modo de teste (`034`) — testados pelo dono
+- [x] Conquistas (`035`) — tela vista pelo dono
+- [x] Toasts e Log (`036`) — teste à mão não confirmado
+- [x] Hub "Progresso" e Conclusão total (`037`) — teste à mão não confirmado
+
+Para retomar, quando o dono quiser:
+- [ ] Testar à mão o Log, os toasts, o hub e a Conclusão total (também em 360 px); criar e apagar uma conquista própria
+- [ ] Ativar o 2FA (o endereço é público; não confirmado)
+- [ ] Remover o modo de teste quando não for mais útil (ver `034`: manter o filtro se houve descartes)
+- [ ] Escolher o próximo trabalho: anexos (depende do R2) ou Fase 5
 
 **2026-12-03 (início do dia):** celular conferido pelo dono. Fase 4 iniciada: perfil e XP (`033-fase4-perfil-xp.md`), perfil visto pelo dono e publicado.
 

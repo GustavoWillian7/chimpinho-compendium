@@ -9,6 +9,9 @@
 - **cards** — `id, user_id, deck_id (item), front, back, position, state, due_at, stability, difficulty, scheduled_days, learning_steps, reps, lapses, last_review_at, deleted_at`.
 - **activity_events** — só inserção: `id, user_id, type, occurred_at, item_id, card_id, data (jsonb)`. Base de XP/metas/conquistas.
 - **user_preferences** — `user_id, timezone`.
+- **goals** — `user_id, title, period, objectives (jsonb)`.
+- **achievements** — conquistas do usuário: `user_id, title, metric, target`. As fixas ficam no código (`progress/rules.ts`).
+- XP, nível, medalhas e desbloqueios são calculados dos eventos, nunca guardados.
 - **attachments** — `id, user_id, item_id, storage_key, filename, mime, size_bytes, created_at`.
 - **tags** / **item_tags** — tags por usuário (nome único sem diferenciar maiúsculas), N:N com items.
 - **favoritos** — `favorited_at` em `nodes` e `items` (null = não favorito).

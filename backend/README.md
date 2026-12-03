@@ -38,7 +38,7 @@ src/
   config/env.ts        env validado com Zod
   db/                  client (PGlite|pg), schema/, migrations/
   plugins/auth-route.ts  ponte Fastify ↔ Better Auth
-  modules/               nodes, items, cards, tags, attachments, search (routes → service → repository)
+  modules/               nodes, items, cards, tags, attachments, search, trash, transfer, progress (routes → service → repository)
   auth.ts              configuração do Better Auth
   build-app.ts         buildApp(): helmet, cors, rate-limit, rotas
   server.ts            entrypoint
@@ -78,6 +78,11 @@ Módulos de domínio (`modules/nodes`, `items`...) entram como `routes → servi
 - `GET /api/v1/items/:itemId/attachments` — listar anexos confirmados
 - `GET /api/v1/attachments/:id/download` — `{ url, expiresAt }` (URL assinada, 5 min)
 - `DELETE /api/v1/attachments/:id` — soft delete
+- `GET /api/v1/progress` — XP, nível e patente
+- `GET /api/v1/history` — marcos alcançados (conquistas, níveis, medalhas)
+- `GET|POST /api/v1/goals`, `DELETE /api/v1/goals/:id` — metas
+- `GET|POST /api/v1/achievements`, `DELETE /api/v1/achievements/:id` — conquistas fixas e do usuário
+- `POST|DELETE /api/v1/xp-test` — modo de teste (temporário)
 - `GET /api/v1/search?q=<texto>&tag=<nome>&limit=<1-50>` — busca em título e conteúdo (`q` e/ou `tag`; só com `tag`, lista os items da tag por data e o `snippet` é o começo do texto) (full-text `portuguese` + prefixo no título). Devolve `{ id, nodeId, nodeTitle, nodeArchived, type, title, snippet, updatedAt, tags }`. O `snippet` marca os termos com `` (início) e `` (fim), nunca HTML: o cliente deve renderizar como texto e destacar por conta própria. Aceita aspas para frase e `-termo` para excluir
 
 Sem `S3_*` no `.env`, as rotas de anexos respondem 503 `storage_not_configured`. Erros têm o formato `{ "error": "<codigo>" }`.

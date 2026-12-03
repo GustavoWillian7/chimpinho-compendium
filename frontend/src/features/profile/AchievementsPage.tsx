@@ -128,8 +128,8 @@ export function AchievementsPage() {
   return (
     <section className="flex flex-col gap-4">
       {dialog}
-      <Link to="/profile" className="self-start text-gray underline">
-        {s.back}
+      <Link to="/progress" className="self-start text-gray underline">
+        {t.hub.back}
       </Link>
       <h1 className="font-topic text-4xl tracking-wide text-red uppercase">{s.title}</h1>
       {query.isPending && <p className="text-gray">{t.loading}</p>}

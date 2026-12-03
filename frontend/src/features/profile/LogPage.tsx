@@ -140,8 +140,8 @@ export function LogPage() {
   const [tab, setTab] = useState<Tab>('tasks');
   return (
     <section className="flex flex-col gap-4">
-      <Link to="/profile" className="self-start text-gray underline">
-        {t.profile.achievements.back}
+      <Link to="/progress" className="self-start text-gray underline">
+        {t.hub.back}
       </Link>
       <h1 className="font-topic text-4xl tracking-wide text-red uppercase">{t.log.title}</h1>
       <div role="tablist" aria-label={t.log.title} className="flex border-b border-gray/30">

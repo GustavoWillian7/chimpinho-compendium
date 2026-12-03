@@ -31,6 +31,8 @@ export async function progressRoutes(
     service.deleteGoal(headersOf(request), request.params.id),
   );
 
+  app.get('/api/v1/history', async (request) => service.history(headersOf(request)));
+
   app.get('/api/v1/achievements', async (request) => service.listAchievements(headersOf(request)));
 
   app.post('/api/v1/achievements', async (request, reply) => {

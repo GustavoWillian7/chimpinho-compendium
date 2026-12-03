@@ -11,6 +11,7 @@ import { expireSession } from '../features/auth/useSession';
 import { setUnauthorizedHandler } from '../lib/api';
 import { lazyPage } from '../lib/lazy-page';
 import { AchievementsPage } from '../features/profile/AchievementsPage';
+import { LogPage } from '../features/profile/LogPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { SearchPage } from '../features/search/SearchPage';
 import { TopicPage } from '../features/notes/TopicPage';
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: 'topics/:nodeId', element: <TopicPage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: 'achievements', element: <AchievementsPage /> },
+      { path: 'log', element: <LogPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'trash', element: <TrashPage /> },
       { path: 'settings', element: <SettingsPage /> },

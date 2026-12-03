@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Auth } from '../../auth.js';
 import type { Database } from '../../db/client.js';
+import { historyFrom } from './history.js';
 import { createProgressRepository } from './repository.js';
 import { BUILTIN_ACHIEVEMENTS, DAILY_XP_CAP, LEVELS_PER_RANK, XP_BY_EVENT, levelFor } from './rules.js';
 import { achievementSchema, goalSchema } from './schemas.js';
@@ -41,7 +42,7 @@ export class ProgressService {
       TEST_DISCARD,
     ]);
     const { events, testingSince } = applyTestMode(rows);
-    return { days: dailyTotals(events, tz), today: studyDate(this.clock(), tz), testingSince };
+    return { tz, days: dailyTotals(events, tz), today: studyDate(this.clock(), tz), testingSince };
   }
 
   async get(headers: Headers) {
@@ -95,6 +96,17 @@ export class ProgressService {
       throw new ProgressError('not_found', 404);
     }
     return { id };
+  }
+
+  /** Marcos alcançados (conquistas, níveis e medalhas), do mais novo ao mais antigo. */
+  async history(headers: Headers) {
+    const userId = await this.requireSession(headers);
+    const { days, tz } = await this.days(userId);
+    const goals = (await this.repo.goals(userId)).map((g) => ({
+      ...g,
+      createdOn: studyDate(g.createdAt, tz),
+    }));
+    return { history: historyFrom({ days, goals, achievements: await this.repo.achievements(userId) }) };
   }
 
   /** Fixas e do usuário, com o total desde o início. */

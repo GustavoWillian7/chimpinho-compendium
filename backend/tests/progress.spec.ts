@@ -5,6 +5,7 @@ import { buildApp } from '../src/build-app.js';
 import { loadEnv } from '../src/config/env.js';
 import { createDb, type DbHandle } from '../src/db/client.js';
 import { activityEvent, userPreferences } from '../src/db/schema/index.js';
+import { historyFrom } from '../src/modules/progress/history.js';
 import { levelFor } from '../src/modules/progress/rules.js';
 import { medalFor, periodStart } from '../src/modules/progress/stats.js';
 
@@ -37,6 +38,44 @@ describe('períodos e medalhas', () => {
     expect([0, 1, 2, 3].map((done) => medalFor(done, 3))).toEqual([null, 'bronze', 'silver', 'gold']);
     expect(medalFor(1, 2)).toBe('silver');
     expect(medalFor(1, 1)).toBe('gold');
+  });
+});
+
+describe('histórico', () => {
+  const day = (cards: number) => ({ cards, checklists: 0, xp: cards * 10 });
+
+  it('data cada marco e guarda só a melhor medalha de cada período', () => {
+    const history = historyFrom({
+      days: new Map([
+        ['2026-11-30', day(5)],
+        ['2026-12-01', day(6)],
+        ['2026-12-07', day(2)],
+      ]),
+      achievements: [{ id: 'u1', title: 'Doze', metric: 'cards', target: 12 }],
+      goals: [
+        {
+          id: 'g',
+          title: 'Semana',
+          period: 'week',
+          createdOn: '2026-12-01',
+          objectives: [
+            { metric: 'cards', target: 2 },
+            { metric: 'xp', target: 100 },
+          ],
+        },
+      ],
+    });
+    const keys = Object.fromEntries(history.map((e) => [e.key, e.date]));
+    expect(keys).toEqual({
+      'achievement:cards-1': '2026-12-01',
+      'level:2': '2026-12-01',
+      'achievement:days-1': '2026-12-07',
+      'achievement:u1': '2026-12-07',
+      // Na primeira semana a prata vira ouro; na segunda fica na prata.
+      'medal:g:2026-11-30:gold': '2026-12-01',
+      'medal:g:2026-12-07:silver': '2026-12-07',
+    });
+    expect(history[0]!.date).toBe('2026-12-07');
   });
 });
 
@@ -183,6 +222,13 @@ describe('progresso', () => {
 
     expect((await send('DELETE', `/api/v1/achievements/${id}`)).status).toBe(200);
     expect((await send('DELETE', `/api/v1/achievements/${id}`)).status).toBe(404);
+  });
+
+  it('histórico: exige sessão e traz os marcos', async () => {
+    expect((await fetch(`${base}/api/v1/history`)).status).toBe(401);
+    const res = await fetch(`${base}/api/v1/history`, { headers: { cookie } });
+    const { history } = (await res.json()) as { history: { key: string }[] };
+    expect(history.map((e) => e.key)).toContain('achievement:cards-1');
   });
 
   it('modo de teste: o descarte tira só o que foi estudado durante o teste', async () => {

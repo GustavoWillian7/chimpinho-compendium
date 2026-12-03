@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { useSession } from '../auth/useSession';
@@ -53,6 +54,10 @@ export function ProfilePage() {
           </div>
           {showChapter && <Chapter rankIndex={current} onClose={() => setShowChapter(false)} />}
           <p className="font-text text-gray">{t.profile.rules}</p>
+          <Link to="/log" className="flex flex-col gap-1 bg-card p-4">
+            <span className="font-menu text-2xl tracking-wide uppercase">{t.log.title}</span>
+            <span className="text-sm text-gray">{t.log.hint}</span>
+          </Link>
           <AchievementsCard />
           <GoalsSection />
           <TestMode testing={p.testing} />

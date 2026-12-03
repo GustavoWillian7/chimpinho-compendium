@@ -14,12 +14,11 @@ import {
   type NewAchievement,
 } from './api';
 import { Badge } from './Badge';
+import { achievementName as nameOf } from './labels';
 
 const s = t.profile.achievements;
 const METRICS: Metric[] = ['cards', 'checklists', 'xp'];
-const ROMAN = ['I', 'II', 'III', 'IV'];
 
-const nameOf = (a: Achievement) => a.title ?? `${s.names[a.metric]} ${ROMAN[(a.tier ?? 1) - 1]}`;
 const percent = (a: Achievement) => Math.min(100, (a.current / a.target) * 100);
 
 function AchievementForm({

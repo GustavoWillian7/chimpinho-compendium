@@ -61,4 +61,12 @@ export const createAchievement = (a: NewAchievement) =>
 export const deleteAchievement = (id: string) =>
   api<{ id: string }>('DELETE', `/api/v1/achievements/${id}`);
 
+export type HistoryEntry = { key: string; date: string } & (
+  | { kind: 'level'; level: number }
+  | { kind: 'achievement'; metric: Achievement['metric']; tier?: number; title?: string }
+  | { kind: 'medal'; title: string; period: Period; medal: NonNullable<Goal['medal']> }
+);
+
+export const getHistory = () => api<{ history: HistoryEntry[] }>('GET', '/api/v1/history');
+
 export const getProgress = () => api<Progress>('GET', '/api/v1/progress');

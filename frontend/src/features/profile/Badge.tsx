@@ -1,4 +1,5 @@
 import type { Achievement } from './api';
+import { ROMAN } from './labels';
 
 const SYMBOL: Record<Achievement['metric'] | 'custom', string> = {
   cards: 'M39 30h24v32H39zM39 36h-6v30h22v-4',
@@ -7,8 +8,6 @@ const SYMBOL: Record<Achievement['metric'] | 'custom', string> = {
   days: 'M50 28a18 18 0 100 36 18 18 0 000-36zM50 20v6M50 66v6M24 46h6M70 46h6',
   custom: 'M36 66V28M36 30h30l-8 10 8 10H36',
 };
-
-const ROMAN = ['I', 'II', 'III', 'IV'];
 
 /** Emblema em escudo: o símbolo diz o que conta, o número romano diz o degrau. */
 export function Badge({ metric, tier }: { metric: keyof typeof SYMBOL; tier?: number }) {

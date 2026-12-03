@@ -5,6 +5,8 @@ import { t } from '../../lib/strings';
 import { useSession } from '../auth/useSession';
 import { getProgress } from './api';
 import { Chapter } from './Chapter';
+import { GoalsSection } from './GoalsSection';
+import { TestMode } from './TestMode';
 
 export function ProfilePage() {
   const session = useSession();
@@ -50,6 +52,8 @@ export function ProfilePage() {
           </div>
           {showChapter && <Chapter rankIndex={current} onClose={() => setShowChapter(false)} />}
           <p className="font-text text-gray">{t.profile.rules}</p>
+          <GoalsSection />
+          <TestMode testing={p.testing} />
           <div className="flex flex-col gap-2">
             <h2 className="font-menu text-2xl tracking-wide uppercase">{t.profile.ranksTitle}</h2>
             <ul className="divide-y divide-gray/30 border-y border-gray/30">

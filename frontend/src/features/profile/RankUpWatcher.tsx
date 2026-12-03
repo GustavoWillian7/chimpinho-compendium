@@ -25,8 +25,11 @@ export function RankUpWatcher({ userId }: { userId: string }) {
   const seen = localStorage.getItem(key);
 
   useEffect(() => {
+    if (rank === undefined) return;
+    const last = localStorage.getItem(key);
     // Primeira vez neste aparelho: só anota, sem comemorar o que é antigo.
-    if (rank !== undefined && localStorage.getItem(key) === null) localStorage.setItem(key, String(rank));
+    // Se a patente caiu (teste descartado), volta a anotação para comemorar de novo depois.
+    if (last === null || rank < Number(last)) localStorage.setItem(key, String(rank));
   }, [rank, key]);
 
   if (rank === undefined || seen === null || rank <= Number(seen)) return null;

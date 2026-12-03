@@ -99,6 +99,7 @@ export class TransferService {
       cards: data.cards.map(strip),
       tags: data.tags,
       events: data.events.map(strip),
+      goals: data.goals.map(strip),
     };
   }
 
@@ -204,6 +205,7 @@ export class TransferService {
         .filter((e) => !eventIds.has(e.id))
         .map((e) => ({ ...e, userId: user.id })),
       timezone: backup.timezone,
+      goals: backup.goals.map((g) => ({ ...g, userId: user.id })),
     });
     return { ...count, inTrash };
   }

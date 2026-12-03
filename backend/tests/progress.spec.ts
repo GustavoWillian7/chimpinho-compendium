@@ -6,6 +6,7 @@ import { loadEnv } from '../src/config/env.js';
 import { createDb, type DbHandle } from '../src/db/client.js';
 import { activityEvent, userPreferences } from '../src/db/schema/index.js';
 import { levelFor } from '../src/modules/progress/rules.js';
+import { medalFor, periodStart } from '../src/modules/progress/stats.js';
 
 const env = loadEnv({
   NODE_ENV: 'test',
@@ -21,6 +22,21 @@ describe('níveis', () => {
     expect(levelFor(99).level).toBe(1);
     expect(levelFor(100)).toEqual({ level: 2, xpInLevel: 0, xpForNext: 200 });
     expect(levelFor(350)).toEqual({ level: 3, xpInLevel: 50, xpForNext: 300 });
+  });
+});
+
+describe('períodos e medalhas', () => {
+  it('a semana começa na segunda e o mês no dia 1', () => {
+    expect(periodStart('2026-12-02', 'day')).toBe('2026-12-02');
+    expect(periodStart('2026-12-02', 'week')).toBe('2026-11-30');
+    expect(periodStart('2026-12-06', 'week')).toBe('2026-11-30');
+    expect(periodStart('2026-12-02', 'month')).toBe('2026-12-01');
+  });
+
+  it('a medalha depende de quantos objetivos faltam', () => {
+    expect([0, 1, 2, 3].map((done) => medalFor(done, 3))).toEqual([null, 'bronze', 'silver', 'gold']);
+    expect(medalFor(1, 2)).toBe('silver');
+    expect(medalFor(1, 1)).toBe('gold');
   });
 });
 
@@ -91,5 +107,62 @@ describe('progresso', () => {
     await events('checklist_completed', '2026-11-28T14:00:00Z', 1, { checklistId: 'a' });
 
     expect(await (await progress()).json()).toMatchObject({ totalXp: before.totalXp + 90 });
+  });
+
+  it('metas: andamento do período, medalha e exclusão', async () => {
+    const send = (method: string, path: string, body?: object) =>
+      fetch(base + path, {
+        method,
+        headers: {
+          cookie,
+          origin: env.FRONTEND_ORIGIN,
+          ...(body && { 'content-type': 'application/json' }),
+        },
+        body: body && JSON.stringify(body),
+      });
+    const objective = { metric: 'cards', target: 1 };
+    const invalid = { title: 'x', period: 'day', objectives: [objective, objective] };
+    expect((await send('POST', '/api/v1/goals', invalid)).status).toBe(400);
+
+    const created = await send('POST', '/api/v1/goals', {
+      title: 'Ronda do dia',
+      period: 'day',
+      objectives: [objective, { metric: 'checklists', target: 99 }],
+    });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    expect(await (await send('GET', '/api/v1/goals')).json()).toMatchObject([
+      { id, medal: 'silver', objectives: [{ current: 1 }, { current: 3 }] },
+    ]);
+
+    const backup = (await (await send('GET', '/api/v1/export')).json()) as { goals: object[] };
+    expect(backup.goals).toHaveLength(1);
+
+    expect((await send('DELETE', `/api/v1/goals/${id}`)).status).toBe(200);
+    expect((await send('DELETE', `/api/v1/goals/${id}`)).status).toBe(404);
+  });
+
+  it('modo de teste: o descarte tira só o que foi estudado durante o teste', async () => {
+    const mode = (method: string) =>
+      fetch(`${base}/api/v1/xp-test`, { method, headers: { cookie, origin: env.FRONTEND_ORIGIN } });
+    const read = async () =>
+      (await (await progress()).json()) as { totalXp: number; testing: boolean };
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 20));
+    const before = await read();
+    await pause();
+
+    expect((await mode('POST')).status).toBe(200);
+    await pause();
+    await events('card_reviewed', '2026-12-02T14:00:00Z', 2);
+    expect(await read()).toMatchObject({ totalXp: before.totalXp + 20, testing: true });
+    await pause();
+
+    expect((await mode('DELETE')).status).toBe(200);
+    expect(await read()).toMatchObject({ totalXp: before.totalXp, testing: false });
+
+    await pause();
+    await events('card_reviewed', '2026-12-02T14:00:00Z', 1);
+    expect((await read()).totalXp).toBe(before.totalXp + 10);
   });
 });

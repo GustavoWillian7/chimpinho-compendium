@@ -3,6 +3,7 @@ import type { Database } from '../../db/client.js';
 import {
   activityEvent,
   card,
+  goal,
   item,
   itemTag,
   node,
@@ -44,7 +45,9 @@ export function createTransferRepository(db: Database) {
       .select()
       .from(userPreferences)
       .where(eq(userPreferences.userId, userId));
+    const goals = await db.select().from(goal).where(eq(goal.userId, userId));
     return {
+      goals,
       nodes,
       items,
       cards: cards.map((c) => c.card),
@@ -112,6 +115,7 @@ export function createTransferRepository(db: Database) {
       events: (typeof activityEvent.$inferInsert)[];
       tags: { itemId: string; name: string }[];
       timezone: string | null;
+      goals: (typeof goal.$inferInsert)[];
     },
   ) {
     return db.transaction(async (tx) => {
@@ -166,6 +170,7 @@ export function createTransferRepository(db: Database) {
           })
           .onConflictDoNothing();
       }
+      for (const row of rows.goals) await tx.insert(goal).values(row).onConflictDoNothing();
       if (rows.timezone) {
         await tx
           .insert(userPreferences)

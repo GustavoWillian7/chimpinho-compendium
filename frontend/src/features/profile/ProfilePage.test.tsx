@@ -10,7 +10,7 @@ describe('ProfilePage', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
-        new Response(
+        url === '/api/v1/goals' ? new Response('[]') : new Response(
           JSON.stringify(
             url === '/api/v1/progress'
               ? {

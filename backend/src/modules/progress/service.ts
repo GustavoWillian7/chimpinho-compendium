@@ -1,8 +1,11 @@
+import { z } from 'zod';
 import type { Auth } from '../../auth.js';
 import type { Database } from '../../db/client.js';
-import { startOfStudyDay } from '../cards/study-day.js';
 import { createProgressRepository } from './repository.js';
 import { DAILY_XP_CAP, LEVELS_PER_RANK, XP_BY_EVENT, levelFor } from './rules.js';
+import { goalSchema } from './schemas.js';
+import { dailyTotals, medalFor, periodStart, studyDate, totalsSince } from './stats.js';
+import { TEST_DISCARD, TEST_START, applyTestMode } from './test-mode.js';
 
 export class ProgressError extends Error {
   constructor(
@@ -24,26 +27,26 @@ export class ProgressService {
     this.repo = createProgressRepository(db);
   }
 
-  async get(headers: Headers) {
+  private async requireSession(headers: Headers) {
     const session = await this.auth.api.getSession({ headers });
     if (!session) throw new ProgressError('unauthorized', 401);
-    const userId = session.user.id;
-    const tz = (await this.repo.getTimezone(userId)) ?? 'UTC';
+    return session.user.id;
+  }
 
-    // O teto vale por dia de estudo: soma por dia antes de somar tudo.
-    const days = new Map<number, number>();
-    // Cada checklist rende uma vez por dia: desmarcar e remarcar não dá XP de novo.
-    const checklists = new Set<string>();
-    for (const e of await this.repo.events(userId, Object.keys(XP_BY_EVENT))) {
-      const day = startOfStudyDay(e.occurredAt, tz).getTime();
-      if (e.type === 'checklist_completed') {
-        const key = `${day} ${e.data.checklistId ?? e.itemId}`;
-        if (checklists.has(key)) continue;
-        checklists.add(key);
-      }
-      days.set(day, Math.min(DAILY_XP_CAP, (days.get(day) ?? 0) + XP_BY_EVENT[e.type]!));
-    }
-    const totalXp = [...days.values()].reduce((sum, xp) => sum + xp, 0);
+  private async days(userId: string) {
+    const tz = (await this.repo.getTimezone(userId)) ?? 'UTC';
+    const rows = await this.repo.events(userId, [
+      ...Object.keys(XP_BY_EVENT),
+      TEST_START,
+      TEST_DISCARD,
+    ]);
+    const { events, testingSince } = applyTestMode(rows);
+    return { days: dailyTotals(events, tz), today: studyDate(this.clock(), tz), testingSince };
+  }
+
+  async get(headers: Headers) {
+    const { days, today, testingSince } = await this.days(await this.requireSession(headers));
+    const totalXp = [...days.values()].reduce((sum, day) => sum + day.xp, 0);
     const level = levelFor(totalXp);
 
     return {
@@ -51,8 +54,46 @@ export class ProgressService {
       ...level,
       rankIndex: Math.floor((level.level - 1) / LEVELS_PER_RANK),
       levelsPerRank: LEVELS_PER_RANK,
-      todayXp: days.get(startOfStudyDay(this.clock(), tz).getTime()) ?? 0,
+      todayXp: days.get(today)?.xp ?? 0,
       dailyCap: DAILY_XP_CAP,
+      testing: testingSince !== null,
     };
+  }
+
+  /** Inicia ou descarta o teste. Repetir o mesmo pedido não faz nada. */
+  async setTestMode(headers: Headers, on: boolean) {
+    const userId = await this.requireSession(headers);
+    const testing = (await this.days(userId)).testingSince !== null;
+    if (testing !== on) await this.repo.addMarker(userId, on ? TEST_START : TEST_DISCARD);
+    return { testing: on };
+  }
+
+  /** Metas com o andamento do período atual. */
+  async listGoals(headers: Headers) {
+    const userId = await this.requireSession(headers);
+    const { days, today } = await this.days(userId);
+    return (await this.repo.goals(userId)).map(({ id, title, period, objectives }) => {
+      const totals = totalsSince(days, periodStart(today, period));
+      const withCurrent = objectives.map((o) => ({ ...o, current: totals[o.metric] }));
+      const done = withCurrent.filter((o) => o.current >= o.target).length;
+      return { id, title, period, objectives: withCurrent, medal: medalFor(done, objectives.length) };
+    });
+  }
+
+  async createGoal(headers: Headers, body: unknown) {
+    const userId = await this.requireSession(headers);
+    const parsed = goalSchema.safeParse(body);
+    if (!parsed.success) throw new ProgressError('invalid_input', 400);
+    const { id } = await this.repo.insertGoal(userId, parsed.data);
+    return { id };
+  }
+
+  async deleteGoal(headers: Headers, id: string) {
+    const userId = await this.requireSession(headers);
+    const valid = z.string().uuid().safeParse(id).success;
+    if (!valid || !(await this.repo.deleteGoal(userId, id))) {
+      throw new ProgressError('not_found', 404);
+    }
+    return { id };
   }
 }

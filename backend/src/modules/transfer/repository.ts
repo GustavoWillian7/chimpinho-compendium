@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
 import {
+  achievement,
   activityEvent,
   card,
   goal,
@@ -46,7 +47,9 @@ export function createTransferRepository(db: Database) {
       .from(userPreferences)
       .where(eq(userPreferences.userId, userId));
     const goals = await db.select().from(goal).where(eq(goal.userId, userId));
+    const achievements = await db.select().from(achievement).where(eq(achievement.userId, userId));
     return {
+      achievements,
       goals,
       nodes,
       items,
@@ -116,6 +119,7 @@ export function createTransferRepository(db: Database) {
       tags: { itemId: string; name: string }[];
       timezone: string | null;
       goals: (typeof goal.$inferInsert)[];
+      achievements: (typeof achievement.$inferInsert)[];
     },
   ) {
     return db.transaction(async (tx) => {
@@ -171,6 +175,9 @@ export function createTransferRepository(db: Database) {
           .onConflictDoNothing();
       }
       for (const row of rows.goals) await tx.insert(goal).values(row).onConflictDoNothing();
+      for (const row of rows.achievements) {
+        await tx.insert(achievement).values(row).onConflictDoNothing();
+      }
       if (rows.timezone) {
         await tx
           .insert(userPreferences)

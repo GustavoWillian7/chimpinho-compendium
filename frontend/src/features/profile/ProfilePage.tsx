@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { useSession } from '../auth/useSession';
+import { AchievementsCard } from './AchievementsCard';
 import { getProgress } from './api';
 import { Chapter } from './Chapter';
 import { GoalsSection } from './GoalsSection';
@@ -52,6 +53,7 @@ export function ProfilePage() {
           </div>
           {showChapter && <Chapter rankIndex={current} onClose={() => setShowChapter(false)} />}
           <p className="font-text text-gray">{t.profile.rules}</p>
+          <AchievementsCard />
           <GoalsSection />
           <TestMode testing={p.testing} />
           <div className="flex flex-col gap-2">

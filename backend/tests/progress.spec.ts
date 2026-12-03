@@ -143,6 +143,48 @@ describe('progresso', () => {
     expect((await send('DELETE', `/api/v1/goals/${id}`)).status).toBe(404);
   });
 
+  it('conquistas: fixas pelo total e as do usuário, com backup e exclusão', async () => {
+    const send = (method: string, path: string, body?: object) =>
+      fetch(base + path, {
+        method,
+        headers: {
+          cookie,
+          origin: env.FRONTEND_ORIGIN,
+          ...(body && { 'content-type': 'application/json' }),
+        },
+        body: body && JSON.stringify(body),
+      });
+    const invalid = { title: 'x', metric: 'days', target: 1 };
+    expect((await send('POST', '/api/v1/achievements', invalid)).status).toBe(400);
+    const created = await send('POST', '/api/v1/achievements', {
+      title: 'Mil cartas',
+      metric: 'cards',
+      target: 1000,
+    });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    const list = (await (await send('GET', '/api/v1/achievements')).json()) as {
+      builtin: { id: string }[];
+      custom: object[];
+    };
+    const find = (key: string) => list.builtin.find((a) => a.id === key);
+    expect(list.builtin).toHaveLength(15);
+    expect(find('cards-1')).toMatchObject({ target: 10, current: 61, unlocked: true });
+    expect(find('cards-2')).toMatchObject({ target: 100, unlocked: false });
+    // Dias 28/11, 01/12 e 02/12.
+    expect(find('days-1')).toMatchObject({ current: 3, unlocked: true });
+    expect(list.custom).toMatchObject([{ id, current: 61, unlocked: false }]);
+
+    const backup = (await (await send('GET', '/api/v1/export')).json()) as {
+      achievements: object[];
+    };
+    expect(backup.achievements).toHaveLength(1);
+
+    expect((await send('DELETE', `/api/v1/achievements/${id}`)).status).toBe(200);
+    expect((await send('DELETE', `/api/v1/achievements/${id}`)).status).toBe(404);
+  });
+
   it('modo de teste: o descarte tira só o que foi estudado durante o teste', async () => {
     const mode = (method: string) =>
       fetch(`${base}/api/v1/xp-test`, { method, headers: { cookie, origin: env.FRONTEND_ORIGIN } });

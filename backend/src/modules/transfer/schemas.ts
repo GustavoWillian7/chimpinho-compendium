@@ -67,7 +67,7 @@ const eventSchema = z.object({
   data: z.record(z.string(), z.unknown()),
 });
 
-import { goalSchema } from '../progress/schemas.js';
+import { achievementSchema, goalSchema } from '../progress/schemas.js';
 
 export const backupSchema = z.object({
   app: z.literal(BACKUP_APP),
@@ -81,6 +81,10 @@ export const backupSchema = z.object({
   events: z.array(eventSchema),
   // Ausente nos backups anteriores às metas.
   goals: z.array(goalSchema.extend({ id, createdAt: date, updatedAt: date })).default([]),
+  // Ausente nos backups anteriores às conquistas.
+  achievements: z
+    .array(achievementSchema.extend({ id, createdAt: date, updatedAt: date }))
+    .default([]),
 });
 
 export type Backup = z.output<typeof backupSchema>;

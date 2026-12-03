@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
-import { activityEvent, goal, userPreferences } from '../../db/schema/index.js';
+import { achievement, activityEvent, goal, userPreferences } from '../../db/schema/index.js';
 
-import type { GoalInput } from './schemas.js';
+import type { AchievementInput, GoalInput } from './schemas.js';
 
 export function createProgressRepository(db: Database) {
   async function events(userId: string, types: string[]) {
@@ -47,5 +47,36 @@ export function createProgressRepository(db: Database) {
     return rows.length > 0;
   }
 
-  return { events, addMarker, getTimezone, goals, insertGoal, deleteGoal };
+  async function achievements(userId: string) {
+    return db
+      .select()
+      .from(achievement)
+      .where(eq(achievement.userId, userId))
+      .orderBy(asc(achievement.createdAt));
+  }
+
+  async function insertAchievement(userId: string, input: AchievementInput) {
+    const [row] = await db.insert(achievement).values({ ...input, userId }).returning();
+    return row!;
+  }
+
+  async function deleteAchievement(userId: string, id: string) {
+    const rows = await db
+      .delete(achievement)
+      .where(and(eq(achievement.id, id), eq(achievement.userId, userId)))
+      .returning({ id: achievement.id });
+    return rows.length > 0;
+  }
+
+  return {
+    events,
+    addMarker,
+    getTimezone,
+    goals,
+    insertGoal,
+    deleteGoal,
+    achievements,
+    insertAchievement,
+    deleteAchievement,
+  };
 }

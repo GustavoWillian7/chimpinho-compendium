@@ -30,4 +30,15 @@ export async function progressRoutes(
   app.delete<{ Params: { id: string } }>('/api/v1/goals/:id', async (request) =>
     service.deleteGoal(headersOf(request), request.params.id),
   );
+
+  app.get('/api/v1/achievements', async (request) => service.listAchievements(headersOf(request)));
+
+  app.post('/api/v1/achievements', async (request, reply) => {
+    reply.status(201);
+    return service.createAchievement(headersOf(request), request.body);
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/v1/achievements/:id', async (request) =>
+    service.deleteAchievement(headersOf(request), request.params.id),
+  );
 }

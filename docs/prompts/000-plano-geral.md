@@ -53,7 +53,7 @@
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
 **Onde paramos (2026-12-03):** Fase 4 em andamento. Publicados: perfil e XP, tela de capítulo (`033`), metas e modo de teste (`034`), testados pelo dono. Próximo, quando o dono quiser:
-- [ ] Conquistas (fixas e do usuário, grade de emblemas)
+- [ ] Conquistas (fixas e do usuário, grade de emblemas) — feitas, ver `035`; vistas pelo dono; falta publicar
 - [ ] Toasts e Log (Tarefas, Checklist, Histórico, incluindo medalhas passadas)
 - [ ] Hub "Progresso" e Conclusão total
 - [ ] Remover o modo de teste quando não for mais útil

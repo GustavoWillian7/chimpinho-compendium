@@ -92,6 +92,13 @@
       "when": 1796299207433,
       "tag": "0012_tired_red_ghost",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796320812144,
+      "tag": "0013_rich_ultimatum",
+      "breakpoints": true
     }
   ]
 }

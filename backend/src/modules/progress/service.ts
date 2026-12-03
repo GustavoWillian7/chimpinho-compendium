@@ -2,8 +2,8 @@ import { z } from 'zod';
 import type { Auth } from '../../auth.js';
 import type { Database } from '../../db/client.js';
 import { createProgressRepository } from './repository.js';
-import { DAILY_XP_CAP, LEVELS_PER_RANK, XP_BY_EVENT, levelFor } from './rules.js';
-import { goalSchema } from './schemas.js';
+import { BUILTIN_ACHIEVEMENTS, DAILY_XP_CAP, LEVELS_PER_RANK, XP_BY_EVENT, levelFor } from './rules.js';
+import { achievementSchema, goalSchema } from './schemas.js';
 import { dailyTotals, medalFor, periodStart, studyDate, totalsSince } from './stats.js';
 import { TEST_DISCARD, TEST_START, applyTestMode } from './test-mode.js';
 
@@ -92,6 +92,54 @@ export class ProgressService {
     const userId = await this.requireSession(headers);
     const valid = z.string().uuid().safeParse(id).success;
     if (!valid || !(await this.repo.deleteGoal(userId, id))) {
+      throw new ProgressError('not_found', 404);
+    }
+    return { id };
+  }
+
+  /** Fixas e do usuário, com o total desde o início. */
+  async listAchievements(headers: Headers) {
+    const userId = await this.requireSession(headers);
+    const { days } = await this.days(userId);
+    const totals = {
+      ...totalsSince(days, ''),
+      // Dia estudado é dia que rendeu XP; não precisam ser seguidos.
+      days: [...days.values()].filter((day) => day.xp > 0).length,
+    };
+    const state = (metric: keyof typeof totals, target: number) => ({
+      metric,
+      target,
+      current: totals[metric],
+      unlocked: totals[metric] >= target,
+    });
+    return {
+      builtin: Object.entries(BUILTIN_ACHIEVEMENTS).flatMap(([metric, targets]) =>
+        targets.map((target, i) => ({
+          id: `${metric}-${i + 1}`,
+          tier: i + 1,
+          ...state(metric as keyof typeof totals, target),
+        })),
+      ),
+      custom: (await this.repo.achievements(userId)).map(({ id, title, metric, target }) => ({
+        id,
+        title,
+        ...state(metric, target),
+      })),
+    };
+  }
+
+  async createAchievement(headers: Headers, body: unknown) {
+    const userId = await this.requireSession(headers);
+    const parsed = achievementSchema.safeParse(body);
+    if (!parsed.success) throw new ProgressError('invalid_input', 400);
+    const { id } = await this.repo.insertAchievement(userId, parsed.data);
+    return { id };
+  }
+
+  async deleteAchievement(headers: Headers, id: string) {
+    const userId = await this.requireSession(headers);
+    const valid = z.string().uuid().safeParse(id).success;
+    if (!valid || !(await this.repo.deleteAchievement(userId, id))) {
       throw new ProgressError('not_found', 404);
     }
     return { id };

@@ -36,4 +36,29 @@ export const listGoals = () => api<Goal[]>('GET', '/api/v1/goals');
 export const createGoal = (goal: NewGoal) => api<{ id: string }>('POST', '/api/v1/goals', goal);
 export const deleteGoal = (id: string) => api<{ id: string }>('DELETE', `/api/v1/goals/${id}`);
 
+export interface Achievement {
+  id: string;
+  metric: Metric | 'days';
+  target: number;
+  current: number;
+  unlocked: boolean;
+  /** Só nas do app. */
+  tier?: number;
+  /** Só nas do usuário. */
+  title?: string;
+}
+
+export interface NewAchievement {
+  title: string;
+  metric: Metric;
+  target: number;
+}
+
+export const listAchievements = () =>
+  api<{ builtin: Achievement[]; custom: Achievement[] }>('GET', '/api/v1/achievements');
+export const createAchievement = (a: NewAchievement) =>
+  api<{ id: string }>('POST', '/api/v1/achievements', a);
+export const deleteAchievement = (id: string) =>
+  api<{ id: string }>('DELETE', `/api/v1/achievements/${id}`);
+
 export const getProgress = () => api<Progress>('GET', '/api/v1/progress');

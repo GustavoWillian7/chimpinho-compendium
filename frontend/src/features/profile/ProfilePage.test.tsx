@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProfilePage } from './ProfilePage';
 
@@ -10,7 +11,9 @@ describe('ProfilePage', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
-        url === '/api/v1/goals' ? new Response('[]') : new Response(
+        url === '/api/v1/achievements'
+          ? new Response('{"builtin":[],"custom":[]}')
+          : url === '/api/v1/goals' ? new Response('[]') : new Response(
           JSON.stringify(
             url === '/api/v1/progress'
               ? {
@@ -30,7 +33,9 @@ describe('ProfilePage', () => {
     );
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <ProfilePage />
+        <MemoryRouter>
+          <ProfilePage />
+        </MemoryRouter>
       </QueryClientProvider>,
     );
 

@@ -100,6 +100,7 @@ export class TransferService {
       tags: data.tags,
       events: data.events.map(strip),
       goals: data.goals.map(strip),
+      achievements: data.achievements.map(strip),
     };
   }
 
@@ -206,6 +207,7 @@ export class TransferService {
         .map((e) => ({ ...e, userId: user.id })),
       timezone: backup.timezone,
       goals: backup.goals.map((g) => ({ ...g, userId: user.id })),
+      achievements: backup.achievements.map((a) => ({ ...a, userId: user.id })),
     });
     return { ...count, inTrash };
   }

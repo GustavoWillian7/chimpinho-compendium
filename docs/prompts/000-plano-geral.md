@@ -52,6 +52,8 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
+**2026-12-03:** celular conferido pelo dono. Fase 4 iniciada: perfil e XP (`033-fase4-perfil-xp.md`), perfil visto pelo dono e publicado.
+
 **Onde paramos (2026-12-02):** app publicado em https://chimpinho-compendium.vercel.app (login conferido pelo dono), banco no Neon em São Paulo, ajuste visual RDR2 implementado (`026` a `032`). Próxima sessão:
 - [ ] Conferir o publicado: tópicos aparecem, F5 numa página interna, região `gru1`, tempo de resposta.
 - [ ] Ativar o 2FA (o endereço é público).

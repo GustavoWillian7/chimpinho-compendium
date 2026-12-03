@@ -12,6 +12,8 @@ import { itemsRoutes } from './modules/items/routes.js';
 import { ItemError } from './modules/items/service.js';
 import { cardsRoutes } from './modules/cards/routes.js';
 import { CardError } from './modules/cards/service.js';
+import { progressRoutes } from './modules/progress/routes.js';
+import { ProgressError } from './modules/progress/service.js';
 import { searchRoutes } from './modules/search/routes.js';
 import { tagsRoutes } from './modules/tags/routes.js';
 import { TagError } from './modules/tags/service.js';
@@ -47,7 +49,8 @@ export async function buildApp(
       error instanceof AttachmentError ||
       error instanceof SearchError ||
       error instanceof TrashError ||
-      error instanceof TransferError
+      error instanceof TransferError ||
+      error instanceof ProgressError
     ) {
       return reply.status(error.status).send({ error: error.code });
     }
@@ -70,6 +73,7 @@ export async function buildApp(
   await app.register(nodesRoutes, { db, auth });
   await app.register(itemsRoutes, { db, auth, clock: deps.clock });
   await app.register(cardsRoutes, { db, auth, clock: deps.clock });
+  await app.register(progressRoutes, { db, auth, clock: deps.clock });
   await app.register(searchRoutes, { db, auth });
   await app.register(tagsRoutes, { db, auth });
   const storage = deps.storage ?? createS3Storage(env);

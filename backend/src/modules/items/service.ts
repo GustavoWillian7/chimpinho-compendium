@@ -147,7 +147,8 @@ export class ItemService {
     const row = completed
       ? await this.repo.updateWithEvent(id, user.id, changes, {
           type: 'checklist_completed',
-          data: { entries: (input.content as ChecklistContent).entries.length },
+          // `checklistId` sobrevive à exclusão definitiva (a coluna `itemId` vira null).
+          data: { checklistId: id, entries: (input.content as ChecklistContent).entries.length },
         })
       : await this.repo.update(id, user.id, changes);
     if (!row) throw new ItemError('not_found', 404);

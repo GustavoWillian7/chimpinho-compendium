@@ -136,7 +136,7 @@ describe('checklists e links', () => {
     await patch(url, { content: checklist(entry('a', 'Agachamento', true), entry('b', 'Supino', true)) });
     const events = await completedEvents(item.id);
     expect(events).toHaveLength(1);
-    expect(events[0]!.data).toEqual({ entries: 2 });
+    expect(events[0]!.data).toMatchObject({ entries: 2 });
 
     // Continuar completa (ex.: renomear) não repete o evento.
     await patch(url, { title: 'Treino A2' });

@@ -10,6 +10,7 @@ import { ReviewPage } from '../features/decks/ReviewPage';
 import { expireSession } from '../features/auth/useSession';
 import { setUnauthorizedHandler } from '../lib/api';
 import { lazyPage } from '../lib/lazy-page';
+import { ProfilePage } from '../features/profile/ProfilePage';
 import { SearchPage } from '../features/search/SearchPage';
 import { TopicPage } from '../features/notes/TopicPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <TreePage /> },
       { path: 'topics/:nodeId', element: <TopicPage /> },
+      { path: 'profile', element: <ProfilePage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'trash', element: <TrashPage /> },
       { path: 'settings', element: <SettingsPage /> },

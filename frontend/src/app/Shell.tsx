@@ -11,6 +11,7 @@ import { t } from '../lib/strings';
 const tabs = [
   { to: '/', label: t.nav.topics },
   { to: '/search', label: t.nav.search },
+  { to: '/profile', label: t.nav.profile },
   { to: '/trash', label: t.nav.trash },
   { to: '/settings', label: t.nav.settings },
 ];

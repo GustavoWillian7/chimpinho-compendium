@@ -21,7 +21,20 @@ export const t = {
     generic: 'Algo deu errado. Tente de novo.',
     expired: 'Sua sessão expirou. Entre de novo para continuar; o que não foi salvo será enviado.',
   },
-  nav: { topics: 'Tópicos', search: 'Busca', trash: 'Lixeira', settings: 'Ajustes' },
+  nav: { topics: 'Tópicos', search: 'Busca', profile: 'Perfil', trash: 'Lixeira', settings: 'Ajustes' },
+  profile: {
+    title: 'Perfil',
+    // Uma patente a cada 5 níveis; a última vale dali em diante.
+    ranks: ['Forasteiro', 'Peão', 'Vaqueiro', 'Batedor', 'Pistoleiro', 'Xerife', 'Lenda'],
+    level: (n: number) => `Nível ${n}`,
+    toNext: (xp: number, total: number) => `${xp}/${total} XP para o próximo nível`,
+    total: (xp: number) => `${xp} XP no total`,
+    today: (xp: number, cap: number) => `Hoje: ${xp} de ${cap} XP`,
+    rules: 'Cada carta revisada vale 10 XP e cada checklist completa, 30 XP (uma vez por dia).',
+    ranksTitle: 'Patentes',
+    unknown: 'Desconhecida',
+    fromLevel: (n: number) => `Nível ${n}`,
+  },
   search: {
     title: 'Busca',
     label: 'Buscar nas notas',

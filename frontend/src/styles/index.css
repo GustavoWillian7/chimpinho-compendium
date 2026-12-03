@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource/anton/400.css';
+@import '@fontsource/homemade-apple/400.css';
 @import '@fontsource/sancreek/400.css';
 @import '@fontsource/zilla-slab/400.css';
 @import '@fontsource/zilla-slab/600.css';

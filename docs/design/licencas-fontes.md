@@ -12,3 +12,6 @@ Se um dia houver licença web, basta trocar as variáveis `--font-*`; registrar 
 
 ## Acréscimo (2026-12-02)
 Sancreek e Zilla Slab (SIL OFL), via `@fontsource`.
+
+## Acréscimo (2026-12-03)
+Homemade Apple (Apache 2.0), via `@fontsource`: letra cursiva da tela de capítulo e, depois, do modo diário.

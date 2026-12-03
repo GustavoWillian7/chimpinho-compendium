@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Emblem } from '../components/Emblem';
 import { signOut } from '../features/auth/api';
+import { RankUpWatcher } from '../features/profile/RankUpWatcher';
 import { syncTimezone } from '../features/decks/timezone';
 import { QuickCreate } from '../features/quick-create/QuickCreate';
 import { sessionKey, useSession } from '../features/auth/useSession';
@@ -89,6 +90,7 @@ export function Shell() {
         <Outlet />
       </main>
       <QuickCreate />
+      <RankUpWatcher userId={session.data.id} />
     </div>
   );
 }

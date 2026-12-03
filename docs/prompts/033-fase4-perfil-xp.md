@@ -18,3 +18,9 @@ Primeira parte da gamificação: patente, nível e barra de XP, calculados dos e
 - Conferir em 360 px (agora com 5 abas embaixo).
 - Tela "Capítulo" ao subir de patente.
 - `rdr2/red-dead-redemption-2-tutorial.jpg` mostra a ajuda "General", não a tela de nível descrita em `docs/references/README.md`.
+
+## Tela de capítulo (2026-12-03)
+- Abre ao subir de patente, conferido a cada troca de tela; "Ver capítulo" no Perfil reabre a atual.
+- Última patente vista fica no navegador (`localStorage`): uma vez por aparelho.
+- Fonte cursiva: Homemade Apple.
+- Aprovada pelo dono (2026-12-03).

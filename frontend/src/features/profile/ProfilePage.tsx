@@ -1,13 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Button } from '../../components/Button';
 import { t } from '../../lib/strings';
 import { useSession } from '../auth/useSession';
 import { getProgress } from './api';
+import { Chapter } from './Chapter';
 
 export function ProfilePage() {
   const session = useSession();
   // staleTime 0: o XP muda a cada revisão feita em outra tela.
   const progress = useQuery({ queryKey: ['progress'], queryFn: getProgress, staleTime: 0 });
   const p = progress.data;
+  const [showChapter, setShowChapter] = useState(false);
   const { ranks } = t.profile;
   const current = p ? Math.min(p.rankIndex, ranks.length - 1) : 0;
 
@@ -40,7 +44,11 @@ export function ProfilePage() {
             <p className="text-sm text-gray">
               {t.profile.total(p.totalXp)} · {t.profile.today(p.todayXp, p.dailyCap)}
             </p>
+            <Button variant="ghost" className="self-start" onClick={() => setShowChapter(true)}>
+              {t.profile.seeChapter}
+            </Button>
           </div>
+          {showChapter && <Chapter rankIndex={current} onClose={() => setShowChapter(false)} />}
           <p className="font-text text-gray">{t.profile.rules}</p>
           <div className="flex flex-col gap-2">
             <h2 className="font-menu text-2xl tracking-wide uppercase">{t.profile.ranksTitle}</h2>

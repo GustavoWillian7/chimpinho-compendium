@@ -29,6 +29,8 @@ Ligar uma nota a outra (ou a um deck) dentro do texto e mostrar, em cada nota e 
 - Backend: **139 testes passando** (`backlinks.spec.ts` novo: extração de ids, busca/Markdown, backlinks sem o próprio item nem apagados, riscado e restaurado, tópico apagado, seletor, isolamento entre usuários, sessão). Typecheck ok; `npx vercel build --prod` ok.
 - Frontend: **123 testes passando** (novos: `LinkPicker`, `Backlinks`, `NoteContent`, links na `NotePage`). Typecheck, lint e build ok. O chunk do diário continua sem Tiptap (11,5 kB).
 
+- Conferido pelo dono no navegador (desktop, Brave): `[[` abre o seletor e o link entra na nota. Enviado para a `main` em 2026-12-08.
+
 ## Pendências
-- **Não visto no navegador.** Digitar `[[` no editor de verdade (a regra de entrada não roda no jsdom), a posição do seletor junto ao cursor (desktop e 360 px), o clique no link dentro do editor e o visual do link no diário.
+- Não conferidos no navegador: riscado e restauração, Esc, 360 px, clique no link dentro do editor e visual no diário.
 - Um link criado agora aparece riscado em outra nota aberta só depois de recarregar (a situação vem com o GET da nota).

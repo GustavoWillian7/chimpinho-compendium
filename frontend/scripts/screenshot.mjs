@@ -35,14 +35,14 @@ try {
   const page = await context.newPage();
   mkdirSync(out, { recursive: true });
 
-  const shoot = async (name, path, prepare) => {
+  const shoot = async (name, path, prepare, fullPage = false) => {
     if (only.length && !only.includes(name)) return;
     for (const [size, viewport] of Object.entries(viewports)) {
       await page.setViewportSize(viewport);
       await page.goto(path, { waitUntil: 'networkidle' });
       await prepare?.();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${out}${name}-${size}.png`, animations: 'disabled' });
+      await page.screenshot({ path: `${out}${name}-${size}.png`, animations: 'disabled', fullPage });
     }
   };
 
@@ -106,6 +106,19 @@ try {
       .then(() => page.getByRole('dialog').waitFor()),
   );
   await shoot('nota', `/notes/${note.id}`);
+
+  // Estatísticas: algumas cartas revisadas hoje (o servidor usa o relógio real).
+  for (const [front, back, rating] of [
+    ['い', 'i', 3],
+    ['う', 'u', 1],
+    ['え', 'e', 4],
+    ['お', 'o', 3],
+  ]) {
+    const c = await send('POST', `/api/v1/items/${deck.id}/cards`, { front, back });
+    await send('POST', `/api/v1/cards/${c.id}/review`, { rating, elapsedMs: 8000 });
+  }
+  await shoot('estatisticas', '/stats', undefined, true);
+  await shoot('estatisticas-ano', '/stats?days=365', undefined, true);
   console.log(`Capturas em ${out}`);
 } finally {
   await browser?.close();

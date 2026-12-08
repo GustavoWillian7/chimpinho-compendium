@@ -54,6 +54,10 @@ const router = createBrowserRouter([
       { path: 'log', element: <LogPage /> },
       { path: 'progress', element: <HubPage /> },
       { path: 'completion', element: <CompletionPage /> },
+      {
+        path: 'stats',
+        lazy: lazyPage(() => import('../features/stats/StatsPage').then((m) => m.StatsPage)),
+      },
       { path: 'search', element: <SearchPage /> },
       { path: 'trash', element: <TrashPage /> },
       { path: 'settings', element: <SettingsPage /> },

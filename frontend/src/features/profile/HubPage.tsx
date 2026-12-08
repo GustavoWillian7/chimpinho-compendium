@@ -74,6 +74,15 @@ export function HubPage() {
         <Card to="/completion" title={t.hub.completion} count={data && `${data.percent}%`}>
           <Badge metric="days" />
         </Card>
+        <Card to="/stats" title={t.stats.title}>
+          <svg viewBox="0 0 48 48" className="size-20" fill="currentColor">
+            <rect x="6" y="26" width="7" height="16" rx="2" />
+            <rect x="16" y="16" width="7" height="26" rx="2" />
+            <rect x="26" y="20" width="7" height="22" rx="2" />
+            <rect x="36" y="8" width="7" height="34" rx="2" className="text-red" fill="currentColor" />
+            <rect x="3" y="43" width="42" height="2" rx="1" />
+          </svg>
+        </Card>
       </ul>
     </section>
   );

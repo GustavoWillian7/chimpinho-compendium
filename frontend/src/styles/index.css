@@ -73,6 +73,24 @@ a.item-link:hover {
   color: inherit;
 }
 
+/* Calendário de estatísticas: escala de uma família só (vermelho escuro → amarelo),
+   clareando com a quantidade; o zero é o cinza das linhas. */
+.heat-0 {
+  background-color: var(--color-row);
+}
+.heat-1 {
+  background-color: #5e0e0a;
+}
+.heat-2 {
+  background-color: #9c0a09;
+}
+.heat-3 {
+  background-color: var(--color-terracotta);
+}
+.heat-4 {
+  background-color: var(--color-yellow);
+}
+
 /* Painel estilo cartaz (modal de confirmação): fundo escuro com textura sutil
    feita só com gradientes, sem imagens do jogo (regra 9 de ui.md). */
 .poster-panel {

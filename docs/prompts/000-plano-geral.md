@@ -52,7 +52,9 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
-**Onde paramos (2026-12-03):** funcionalidades planejadas da Fase 4 publicadas; sessão pausada pelo dono.
+**Onde paramos (2026-12-08):** anexos adiados (o R2 pede cartão; ficam como futuro). Fase 5 iniciada pelo modo diário (`038-fase5-modo-diario.md`): implementado e testado em jsdom, **ainda não visto no navegador nem publicado**. Depois: backlinks, leitura offline ou estatísticas, quando o dono escolher.
+
+**Fase 4 (2026-12-03):** funcionalidades planejadas da Fase 4 publicadas; sessão pausada pelo dono.
 - [x] Perfil e XP, tela de capítulo (`033`), metas e modo de teste (`034`) — testados pelo dono
 - [x] Conquistas (`035`) — tela vista pelo dono
 - [x] Toasts e Log (`036`) — teste à mão não confirmado

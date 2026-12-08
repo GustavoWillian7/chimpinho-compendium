@@ -1,13 +1,16 @@
 import type { JSONContent } from '@tiptap/react';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { safeHref } from '../../lib/url';
+import type { LinkState } from '../item-links/api';
+import { ItemLinkLabel, LinkStatesContext } from '../item-links/ItemLinkLabel';
 
 /**
  * Conteúdo de nota (JSON do Tiptap) em elementos React, só para leitura.
  * Não usa innerHTML nem carrega o Tiptap. Tipos desconhecidos mostram só os filhos.
  */
-export function NoteContent({ content }: { content: JSONContent | undefined }) {
-  return <>{children(content)}</>;
+export function NoteContent({ content, links }: { content: JSONContent | undefined; links?: LinkState[] }) {
+  const states = useMemo(() => new Map((links ?? []).map((l) => [l.id, l])), [links]);
+  return <LinkStatesContext.Provider value={states}>{children(content)}</LinkStatesContext.Provider>;
 }
 
 function children(node: JSONContent | undefined): ReactNode[] {
@@ -68,6 +71,8 @@ function renderNode(node: JSONContent, key: number): ReactNode {
       );
     case 'hardBreak':
       return <br key={key} />;
+    case 'itemLink':
+      return <ItemLinkLabel key={key} id={String(node.attrs?.id ?? '')} label={String(node.attrs?.label ?? '')} />;
     case 'horizontalRule':
       return <hr key={key} />;
     default:

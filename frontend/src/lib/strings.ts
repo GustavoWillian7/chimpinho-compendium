@@ -194,6 +194,19 @@ export const t = {
     numbered: 'Lista numerada',
     quote: 'Citação',
   },
+  itemLinks: {
+    picker: 'Ligar a uma nota ou deck',
+    search: 'Buscar nota ou deck pelo título',
+    results: 'Notas e decks',
+    none: 'Nada encontrado.',
+    error: 'Não foi possível buscar. Tente de novo.',
+    hint: 'Enter escolhe · Esc cancela',
+    deleted: 'Item apagado ou na lixeira',
+    mentionedIn: (deck: boolean) => (deck ? 'Mencionado em' : 'Mencionada em'),
+    noMentions: (deck: boolean) =>
+      `Nenhuma nota cita ${deck ? 'este deck' : 'esta nota'} ainda. Digite [[ numa nota para ligar.`,
+    mentionsError: 'Não foi possível carregar as menções.',
+  },
   diary: {
     open: 'Ler como diário',
     short: 'Diário',

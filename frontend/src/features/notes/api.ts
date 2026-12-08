@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/react';
 import { api } from '../../lib/api';
 import type { ItemType } from '../../lib/paths';
 import type { TagRef } from '../tags/api';
+import type { LinkState } from '../item-links/api';
 
 export type NoteSummary = {
   id: string;
@@ -19,7 +20,8 @@ export type NoteSummary = {
   progress?: { done: number; total: number };
 };
 
-export type Note = NoteSummary & { content: JSONContent };
+/** `links`: situação dos itens citados com [[...]] (só no GET de nota/deck). */
+export type Note = NoteSummary & { content: JSONContent; links?: LinkState[] };
 
 /** Conteúdo inicial; obrigatório para links (a URL). */
 export type NewItem = { title: string; type?: ItemType; content?: unknown };

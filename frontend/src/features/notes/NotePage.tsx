@@ -14,6 +14,11 @@ import { TagEditor } from '../tags/TagEditor';
 import { useItemFavorite } from '../tags/useTags';
 import { notesKey, useNote, useNoteMutations } from './useNotes';
 import { VersionHistory } from './VersionHistory';
+import type { LinkedItem, LinkState } from '../item-links/api';
+import { Backlinks } from '../item-links/Backlinks';
+import { LinkStatesContext } from '../item-links/ItemLinkLabel';
+import { ItemLink, type LinkTrigger } from '../item-links/ItemLinkNode';
+import { LinkPicker } from '../item-links/LinkPicker';
 
 type Status = 'saved' | 'dirty' | 'saving' | 'error';
 type Patch = { title?: string; content?: JSONContent };
@@ -161,8 +166,14 @@ function NoteEditor({ note }: { note: Note }) {
     return () => void flush();
   }, [flush]);
 
+  // Link [[...]]: onde o seletor abriu e a situação conhecida de cada destino.
+  const [picker, setPicker] = useState<LinkTrigger | null>(null);
+  const [linkStates, setLinkStates] = useState<ReadonlyMap<string, LinkState>>(
+    () => new Map((note.links ?? []).map((l) => [l.id, l])),
+  );
+
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [StarterKit, ItemLink.configure({ onTrigger: setPicker })],
     content: draft?.content ?? note.content,
     editorProps: {
       attributes: { 'aria-label': t.notes.editor, role: 'textbox', 'aria-multiline': 'true' },
@@ -192,6 +203,34 @@ function NoteEditor({ note }: { note: Note }) {
     editor?.commands.setContent(restored.content, { emitUpdate: false });
     setTitle(restored.title);
     void qc.invalidateQueries({ queryKey: notesKey(note.nodeId) });
+  };
+
+  // O documento não muda com o seletor aberto, mas a posição é limitada por garantia.
+  const pickerPos = () => Math.min(picker?.pos ?? 0, editor?.state.doc.content.size ?? 0);
+
+  const pickLink = (target: LinkedItem) => {
+    if (!editor || !picker) return;
+    setLinkStates((prev) =>
+      new Map(prev).set(target.id, { id: target.id, title: target.title, type: target.type, deleted: false }),
+    );
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(pickerPos(), [
+        { type: 'itemLink', attrs: { id: target.id, label: target.title } },
+        { type: 'text', text: ' ' },
+      ])
+      .run();
+    setPicker(null);
+  };
+
+  // Cancelar devolve os colchetes digitados.
+  const cancelLink = (refocus: boolean) => {
+    if (editor && picker) {
+      const chain = editor.chain();
+      (refocus ? chain.focus() : chain).insertContentAt(pickerPos(), '[[').run();
+    }
+    setPicker(null);
   };
 
   // Grava o pendente antes: o diário busca a nota de novo no servidor.
@@ -229,7 +268,17 @@ function NoteEditor({ note }: { note: Note }) {
       </div>
       <TagEditor itemId={note.id} tags={note.tags} />
       {editor && <Toolbar editor={editor} />}
-      <EditorContent editor={editor} className="note-editor font-text" />
+      {picker && (
+        <LinkPicker
+          anchor={picker.anchor}
+          excludeId={note.id}
+          onPick={pickLink}
+          onCancel={cancelLink}
+        />
+      )}
+      <LinkStatesContext.Provider value={linkStates}>
+        <EditorContent editor={editor} className="note-editor font-text" />
+      </LinkStatesContext.Provider>
       <div className="flex items-center justify-between gap-2">
         <p role="status" className={status === 'error' ? 'text-yellow' : 'text-gray'}>
           {statusText}
@@ -249,6 +298,7 @@ function NoteEditor({ note }: { note: Note }) {
       {history && (
         <VersionHistory noteId={note.id} disabled={status === 'saving'} onRestore={restore} />
       )}
+      <Backlinks itemId={note.id} />
     </section>
   );
 }

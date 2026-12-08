@@ -50,6 +50,29 @@
   color: var(--color-gray);
 }
 
+/* Link [[...]] para outra nota ou deck. Apagado: riscado, sem clique. */
+.item-link {
+  color: var(--color-yellow);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+a.item-link:hover {
+  text-decoration-style: solid;
+}
+.item-link.is-deleted {
+  color: var(--color-gray);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.note-editor .ProseMirror-selectednode .item-link {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: 2px;
+}
+/* No papel do diário, o amarelo some: usa a tinta com sublinhado. */
+.diary-entry .item-link {
+  color: inherit;
+}
+
 /* Painel estilo cartaz (modal de confirmação): fundo escuro com textura sutil
    feita só com gradientes, sem imagens do jogo (regra 9 de ui.md). */
 .poster-panel {

@@ -22,14 +22,15 @@ const note: Note = {
   },
 };
 
-function mockApi() {
+function mockApi(current: Note = note) {
   const writes: { method: string; url: string; body: Record<string, unknown> }[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET';
       if (method === 'GET' && url === '/api/v1/tags') return new Response('[]');
-      if (method === 'GET') return new Response(JSON.stringify(note));
+      if (method === 'GET' && url.endsWith('/backlinks')) return new Response('[]');
+      if (method === 'GET') return new Response(JSON.stringify(current));
       writes.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : {} });
       return new Response(JSON.stringify(note));
     }),
@@ -51,6 +52,48 @@ function renderPage() {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('NotePage: links [[...]]', () => {
+  const linked: Note = {
+    ...note,
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Ver ' },
+            { type: 'itemLink', attrs: { id: 'd1', label: 'Nome antigo' } },
+            { type: 'text', text: ' e ' },
+            { type: 'itemLink', attrs: { id: 'x1', label: 'Rascunho' } },
+          ],
+        },
+      ],
+    },
+    links: [
+      { id: 'd1', title: 'Kana', type: 'flashcard_deck', deleted: false },
+      { id: 'x1', title: 'Rascunho', type: 'note', deleted: true },
+    ],
+  };
+
+  it('mostra o título atual do destino e risca o que foi apagado', async () => {
+    mockApi(linked);
+    renderPage();
+    const live = await screen.findByRole('link', { name: 'Kana' });
+    expect(live).toHaveAttribute('href', '/decks/d1');
+    const gone = await screen.findByText('Rascunho');
+    expect(gone.tagName).toBe('S');
+    expect(gone).toHaveAttribute('title', 'Item apagado ou na lixeira');
+    expect(screen.queryByRole('link', { name: 'Rascunho' })).not.toBeInTheDocument();
+  });
+
+  it('mostra o painel "Mencionada em" vazio', async () => {
+    mockApi();
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Mencionada em' })).toBeInTheDocument();
+    expect(await screen.findByText(/Nenhuma nota cita esta nota ainda/)).toBeInTheDocument();
+  });
+});
 
 describe('NotePage', () => {
   it('carrega título e conteúdo da nota', async () => {

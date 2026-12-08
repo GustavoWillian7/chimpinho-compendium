@@ -8,6 +8,7 @@ import { t } from '../../lib/strings';
 import type { Card } from './api';
 import { FavoriteButton } from '../tags/FavoriteButton';
 import { TagEditor } from '../tags/TagEditor';
+import { Backlinks } from '../item-links/Backlinks';
 import { useItemFavorite } from '../tags/useTags';
 import { formatInterval } from './interval';
 import { useCards, useDeck, useDeckMutations, useSummary } from './useDecks';
@@ -294,6 +295,7 @@ export function DeckPage() {
           {t.decks.delete}
         </Button>
       </div>
+      <Backlinks itemId={d.id} deck />
     </section>
   );
 }

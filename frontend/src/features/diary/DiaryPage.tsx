@@ -134,7 +134,7 @@ function Book({ notes, startNote }: { notes: Note[]; startNote: string | null })
                   <h2>{n.title.trim() || t.notes.untitled}</h2>
                   <p className="diary-date">{longDate(n.createdAt)}</p>
                 </header>
-                {hasText(n.content) && <NoteContent content={n.content} />}
+                {hasText(n.content) && <NoteContent content={n.content} links={n.links} />}
               </article>
             ))}
           </div>

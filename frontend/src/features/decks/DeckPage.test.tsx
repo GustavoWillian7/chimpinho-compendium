@@ -45,6 +45,7 @@ function setup(cards: Card[], pending = { due: 2, new: 3 }) {
         if (url === '/api/v1/items/d1') return new Response(JSON.stringify(deck));
         if (url === '/api/v1/items/d1/cards') return new Response(JSON.stringify(cards));
         if (url === '/api/v1/tags') return new Response('[]');
+        if (url === '/api/v1/items/d1/backlinks') return new Response('[]');
         if (url === '/api/v1/review/summary') {
           return new Response(
             JSON.stringify({

@@ -217,19 +217,24 @@ export class CardService {
   }
 
   private toCard(row: CardRow) {
-    return {
-      id: row.id,
-      deckId: row.deckId,
-      front: row.front,
-      back: row.back,
-      position: row.position,
-      state: row.state,
-      dueAt: row.dueAt,
-      reps: row.reps,
-      lapses: row.lapses,
-      lastReviewAt: row.lastReviewAt,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-    };
+    return toCard(row);
   }
+}
+
+/** Formato de um cartão na lista do deck. */
+export function toCard(row: CardRow) {
+  return {
+    id: row.id,
+    deckId: row.deckId,
+    front: row.front,
+    back: row.back,
+    position: row.position,
+    state: row.state,
+    dueAt: row.dueAt,
+    reps: row.reps,
+    lapses: row.lapses,
+    lastReviewAt: row.lastReviewAt,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
 }

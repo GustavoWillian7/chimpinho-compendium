@@ -20,7 +20,7 @@ const isComplete = (c: ItemContent | undefined) =>
 /** Campos derivados do conteúdo que a lista mostra sem trazer o `content` inteiro. */
 type SummaryExtras = Pick<ItemSummaryRow, 'linkUrl' | 'checklistDone' | 'checklistTotal'>;
 
-function extrasFromContent(content: ItemContent): SummaryExtras {
+export function extrasFromContent(content: ItemContent): SummaryExtras {
   return {
     linkUrl: content.type === 'link' ? content.url : null,
     checklistDone: content.type === 'checklist' ? content.entries.filter((e) => e.done).length : null,
@@ -288,27 +288,37 @@ export class ItemService {
   }
 
   private toSummary(row: ItemSummaryRow, tags: TagRef[] = []) {
-    return {
-      id: row.id,
-      nodeId: row.nodeId,
-      type: row.type,
-      title: row.title,
-      position: row.position,
-      ...(row.type === 'flashcard_deck' && {
-        settings: { newPerDay: row.settings.newPerDay ?? DEFAULT_NEW_PER_DAY },
-      }),
-      ...(row.type === 'link' && row.linkUrl !== null && { url: row.linkUrl }),
-      ...(row.type === 'checklist' && {
-        progress: { done: row.checklistDone ?? 0, total: row.checklistTotal ?? 0 },
-      }),
-      favorite: row.favoritedAt !== null,
-      tags,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-    };
+    return toItemSummary(row, tags);
   }
 
   private toItem(row: ItemRow, tags?: TagRef[]) {
-    return { ...this.toSummary({ ...row, ...extrasFromContent(row.content) }, tags), content: row.content };
+    return toItemDetail(row, tags);
   }
+}
+
+/** Formato de um item na lista do tópico (sem `content`). */
+export function toItemSummary(row: ItemSummaryRow, tags: TagRef[] = []) {
+  return {
+    id: row.id,
+    nodeId: row.nodeId,
+    type: row.type,
+    title: row.title,
+    position: row.position,
+    ...(row.type === 'flashcard_deck' && {
+      settings: { newPerDay: row.settings.newPerDay ?? DEFAULT_NEW_PER_DAY },
+    }),
+    ...(row.type === 'link' && row.linkUrl !== null && { url: row.linkUrl }),
+    ...(row.type === 'checklist' && {
+      progress: { done: row.checklistDone ?? 0, total: row.checklistTotal ?? 0 },
+    }),
+    favorite: row.favoritedAt !== null,
+    tags,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+/** Formato de um item aberto (com `content`). */
+export function toItemDetail(row: ItemRow, tags?: TagRef[]) {
+  return { ...toItemSummary({ ...row, ...extrasFromContent(row.content) }, tags), content: row.content };
 }

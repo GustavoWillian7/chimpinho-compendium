@@ -27,6 +27,8 @@ import { AttachmentError } from './modules/attachments/service.js';
 import { createS3Storage, type Storage } from './modules/attachments/storage.js';
 import { offlineRoutes } from './modules/offline/routes.js';
 import { OfflineError } from './modules/offline/service.js';
+import { statsRoutes } from './modules/stats/routes.js';
+import { StatsError } from './modules/stats/service.js';
 
 export async function buildApp(
   env: Env,
@@ -53,7 +55,8 @@ export async function buildApp(
       error instanceof TrashError ||
       error instanceof TransferError ||
       error instanceof ProgressError ||
-      error instanceof OfflineError
+      error instanceof OfflineError ||
+      error instanceof StatsError
     ) {
       return reply.status(error.status).send({ error: error.code });
     }
@@ -83,6 +86,7 @@ export async function buildApp(
   await app.register(attachmentsRoutes, { db, auth, storage });
   await app.register(transferRoutes, { db, auth });
   await app.register(offlineRoutes, { db, auth, clock: deps.clock });
+  await app.register(statsRoutes, { db, auth, clock: deps.clock });
   await app.register(trashRoutes, { db, auth, storage, clock: deps.clock });
 
   // Rota protegida de exemplo; será o padrão de todo módulo.

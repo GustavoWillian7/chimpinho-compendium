@@ -9,7 +9,7 @@ import { itemPath, type ItemType } from '../../lib/paths';
 import { t } from '../../lib/strings';
 import { hostname, normalizeUrl, safeHref } from '../../lib/url';
 import { useTree } from '../tree/useTree';
-import type { TopicNode } from '../tree/api';
+import { findNode, type TopicNode } from '../tree/api';
 import type { MoveNote, NewItem, NoteSummary } from './api';
 import { useNoteMutations, useNotes } from './useNotes';
 import { TopicSummary } from './TopicSummary';
@@ -18,15 +18,6 @@ import { TagChips } from '../tags/TagChips';
 import { useNodeFavorite } from '../tags/useTags';
 
 type Mutations = ReturnType<typeof useNoteMutations>;
-
-function findNode(nodes: TopicNode[], id: string): TopicNode | undefined {
-  for (const n of nodes) {
-    if (n.id === id) return n;
-    const found = findNode(n.children, id);
-    if (found) return found;
-  }
-  return undefined;
-}
 
 function flatten(nodes: TopicNode[], depth = 0): { node: TopicNode; depth: number }[] {
   return nodes.flatMap((node) => [{ node, depth }, ...flatten(node.children, depth + 1)]);
@@ -321,7 +312,7 @@ export function TopicPage() {
         ← {t.notes.backToTopics}
       </Link>
       <div className="flex min-w-0 items-center gap-1 border-b-2 border-gray/60 pb-3">
-        <h1 className="font-topic text-4xl tracking-wide break-words uppercase">
+        <h1 className="min-w-0 font-topic text-4xl tracking-wide break-words uppercase">
           {node?.title ?? ''}
         </h1>
         {node && (
@@ -330,6 +321,15 @@ export function TopicPage() {
             title={node.title}
             onChange={(v) => nodeFavorite.mutateAsync(v)}
           />
+        )}
+        {notes.data?.some((n) => n.type === 'note') && (
+          <Link
+            to={`/topics/${nodeId}/diary`}
+            className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-panel px-3 font-sub font-semibold tracking-wide [font-variant-caps:small-caps] hover:bg-row hover:text-yellow"
+          >
+            <Icon name="note" />
+            {t.diary.open}
+          </Link>
         )}
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_1fr] lg:gap-12">

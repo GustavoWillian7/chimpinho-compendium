@@ -36,6 +36,10 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <TreePage /> },
       { path: 'topics/:nodeId', element: <TopicPage /> },
+      {
+        path: 'topics/:nodeId/diary',
+        lazy: lazyPage(() => import('../features/diary/DiaryPage').then((m) => m.DiaryPage)),
+      },
       { path: 'profile', element: <ProfilePage /> },
       { path: 'achievements', element: <AchievementsPage /> },
       { path: 'log', element: <LogPage /> },

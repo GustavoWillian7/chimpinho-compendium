@@ -77,6 +77,114 @@
   }
 }
 
+/* Modo diário: papel envelhecido feito só com gradientes (regra 9 de ui.md).
+   As páginas são colunas CSS de altura fixa; .diary-clip esconde as outras. */
+.diary-book {
+  --diary-paper: #ece0c2;
+  --diary-ink: #2b2018;
+  position: relative;
+  height: min(72dvh, 46rem);
+  padding: 2.25rem 2rem;
+  color: var(--diary-ink);
+  background-color: var(--diary-paper);
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(120 84 40 / 0.22)),
+    repeating-linear-gradient(0deg, rgb(90 60 20 / 0.025) 0 1px, transparent 1px 4px);
+  border-radius: 3px;
+  box-shadow:
+    0 14px 40px rgb(0 0 0 / 0.7),
+    inset 0 0 0 1px rgb(90 60 20 / 0.25);
+  touch-action: pan-y;
+}
+/* Lombada no meio da vista dupla: cai no centro do espaço entre as colunas. */
+.diary-book.is-spread::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 2rem);
+  width: 4rem;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(80 50 20 / 0.12) 40%,
+    rgb(40 25 10 / 0.35) 50%,
+    rgb(80 50 20 / 0.12) 60%,
+    transparent
+  );
+}
+.diary-clip {
+  height: 100%;
+  overflow: hidden;
+}
+.diary-columns {
+  position: relative;
+  height: 100%;
+  column-fill: auto;
+  font-family: var(--font-script);
+  font-size: 1rem;
+  line-height: 2.2;
+  overflow-wrap: break-word;
+  transition: transform 250ms ease-out;
+}
+.diary-entry + .diary-entry {
+  margin-top: 2.5rem;
+}
+.diary-entry header {
+  break-inside: avoid;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+.diary-entry h2 {
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+.diary-date {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.diary-entry p {
+  text-indent: 1.5rem;
+}
+.diary-entry > * + * {
+  margin-top: 0.5rem;
+}
+.diary-entry h3,
+.diary-entry h4,
+.diary-entry h5,
+.diary-entry h6 {
+  font-size: 1.2rem;
+  break-after: avoid;
+  margin-top: 1rem;
+}
+.diary-entry ul {
+  list-style: disc;
+  padding-left: 1.75rem;
+}
+.diary-entry ol {
+  list-style: decimal;
+  padding-left: 1.75rem;
+}
+.diary-entry li p {
+  text-indent: 0;
+}
+.diary-entry blockquote {
+  border-left: 2px solid rgb(43 32 24 / 0.5);
+  padding-left: 1rem;
+  font-style: italic;
+}
+.diary-entry pre {
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+.diary-entry hr {
+  border: 0;
+  border-top: 1px solid rgb(43 32 24 / 0.4);
+  margin: 1rem 2rem;
+}
+.diary-entry a {
+  text-decoration: underline;
+}
+
 /* Bloco de tinta: o fundo é pintado num pseudo-elemento e só ele é distorcido,
    para o texto continuar nítido. Usa --ink (cor) e o filtro de InkFilter. */
 .ink-panel {

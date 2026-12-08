@@ -194,6 +194,18 @@ export const t = {
     numbered: 'Lista numerada',
     quote: 'Citação',
   },
+  diary: {
+    open: 'Ler como diário',
+    short: 'Diário',
+    title: 'Diário',
+    prev: 'Página anterior',
+    next: 'Próxima página',
+    pages: (from: number, to: number, total: number) =>
+      from === to ? `Página ${from} de ${total}` : `Páginas ${from}–${to} de ${total}`,
+    edit: (title: string) => `Editar “${title}”`,
+    empty: 'Nenhuma nota para ler neste tópico.',
+    error: 'Não foi possível abrir o diário. Tente de novo.',
+  },
   decks: {
     newDeck: 'Novo deck',
     untitled: 'Novo deck',

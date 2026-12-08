@@ -194,6 +194,12 @@ function NoteEditor({ note }: { note: Note }) {
     void qc.invalidateQueries({ queryKey: notesKey(note.nodeId) });
   };
 
+  // Grava o pendente antes: o diário busca a nota de novo no servidor.
+  const openDiary = async () => {
+    await flush();
+    navigate(`/topics/${note.nodeId}/diary?note=${note.id}`);
+  };
+
   const statusText = {
     saved: t.notes.saved,
     saving: t.notes.saving,
@@ -229,6 +235,9 @@ function NoteEditor({ note }: { note: Note }) {
           {statusText}
         </p>
         <div className="flex gap-2">
+          <Button variant="ghost" onClick={() => void openDiary()}>
+            {t.diary.short}
+          </Button>
           <Button variant="ghost" aria-expanded={history} onClick={() => setHistory(!history)}>
             {t.history.title}
           </Button>

@@ -52,7 +52,7 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
-**Onde paramos (2026-12-08):** anexos adiados (o R2 pede cartão; ficam como futuro). Fase 5 iniciada pelo modo diário (`038-fase5-modo-diario.md`): implementado e aprovado pelo dono ("gostei de como ficou") e enviado para a `main` em 2026-12-08. Depois: backlinks, leitura offline ou estatísticas, quando o dono escolher.
+**Onde paramos (2026-12-08):** anexos adiados (o R2 pede cartão; ficam como futuro). Fase 5 iniciada pelo modo diário (`038-fase5-modo-diario.md`): implementado e aprovado pelo dono ("gostei de como ficou") e enviado para a `main` em 2026-12-08. Em seguida, backlinks `[[nota]]` (`039-fase5-backlinks.md`): implementados e testados (sem migração), commit local; falta o dono testar no navegador e autorizar o push. Depois: leitura offline ou estatísticas, quando o dono escolher.
 
 **Fase 4 (2026-12-03):** funcionalidades planejadas da Fase 4 publicadas; sessão pausada pelo dono.
 - [x] Perfil e XP, tela de capítulo (`033`), metas e modo de teste (`034`) — testados pelo dono

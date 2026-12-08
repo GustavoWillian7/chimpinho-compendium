@@ -15,7 +15,7 @@
 - **attachments** — `id, user_id, item_id, storage_key, filename, mime, size_bytes, created_at`.
 - **tags** / **item_tags** — tags por usuário (nome único sem diferenciar maiúsculas), N:N com items.
 - **favoritos** — `favorited_at` em `nodes` e `items` (null = não favorito).
-- **links** — `from_item_id, to_item_id` (backlinks de `[[nota]]`).
+- **Links `[[nota]]`** — sem tabela: nó `itemLink` (`attrs: { id, label }`) dentro do conteúdo Tiptap; backlinks buscados com `jsonb_path_exists` (decidido em 2026-12-08, ver `039`).
 
 ## Regras
 1. Toda tabela tem `id` UUID, `user_id`, `created_at`, `updated_at`.

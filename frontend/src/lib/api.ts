@@ -1,3 +1,5 @@
+import { loadSnapshot } from './offline/store';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -51,14 +53,42 @@ export function api<T>(method: Method, path: string, body?: unknown): Promise<T>
   return promise;
 }
 
+/** Sem conexão com o servidor: leituras vêm da cópia local; escritas falham com `offline`. */
+let offline = false;
+const offlineListeners = new Set<() => void>();
+function setOffline(value: boolean) {
+  if (offline === value) return;
+  offline = value;
+  offlineListeners.forEach((fn) => fn());
+}
+export const isOffline = () => offline;
+export const subscribeOffline = (fn: () => void) => {
+  offlineListeners.add(fn);
+  return () => void offlineListeners.delete(fn);
+};
+
+export const isOfflineError = (e: unknown) => e instanceof ApiError && e.code === 'offline';
+
 // Content-Type só quando há corpo: o Fastify rejeita JSON vazio.
 async function send<T>(method: Method, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, {
-    method,
-    credentials: 'include',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      credentials: 'include',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    // Falha de rede (sem internet ou servidor fora do ar): leitura cai na cópia offline.
+    setOffline(true);
+    if (method === 'GET') {
+      const cached = (await loadSnapshot())?.responses[path];
+      if (cached !== undefined) return structuredClone(cached) as T;
+    }
+    throw new ApiError(0, 'offline');
+  }
+  setOffline(false);
   const text = await res.text();
   let data: unknown = null;
   try {

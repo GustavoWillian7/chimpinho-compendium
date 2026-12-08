@@ -19,6 +19,7 @@ import { Backlinks } from '../item-links/Backlinks';
 import { LinkStatesContext } from '../item-links/ItemLinkLabel';
 import { ItemLink, type LinkTrigger } from '../item-links/ItemLinkNode';
 import { LinkPicker } from '../item-links/LinkPicker';
+import { useOffline } from '../../lib/offline/sync';
 
 type Status = 'saved' | 'dirty' | 'saving' | 'error';
 type Patch = { title?: string; content?: JSONContent };
@@ -181,6 +182,13 @@ function NoteEditor({ note }: { note: Note }) {
     onUpdate: ({ editor: ed }) => schedule({ content: ed.getJSON() }),
   });
 
+  // Sem conexão: só leitura (a edição volta sozinha quando a conexão voltar).
+  const offline = useOffline();
+  useEffect(() => {
+    // false: sem evento de "update", que seria salvo como edição.
+    if (editor && editor.isEditable === offline) editor.setEditable(!offline, false);
+  }, [editor, offline]);
+
   const onTitle = (value: string) => {
     setTitle(value);
     // O backend exige título com 1+ caracteres: título vazio não é enviado.
@@ -256,6 +264,7 @@ function NoteEditor({ note }: { note: Note }) {
         <input
           aria-label={t.notes.noteTitle}
           value={title}
+          readOnly={offline}
           maxLength={255}
           onChange={(e) => onTitle(e.target.value)}
           className="min-h-11 min-w-0 flex-1 border-b border-gray/40 bg-transparent font-topic text-3xl tracking-wide uppercase focus:border-yellow"
@@ -267,7 +276,7 @@ function NoteEditor({ note }: { note: Note }) {
         />
       </div>
       <TagEditor itemId={note.id} tags={note.tags} />
-      {editor && <Toolbar editor={editor} />}
+      {editor && !offline && <Toolbar editor={editor} />}
       {picker && (
         <LinkPicker
           anchor={picker.anchor}
@@ -287,10 +296,15 @@ function NoteEditor({ note }: { note: Note }) {
           <Button variant="ghost" onClick={() => void openDiary()}>
             {t.diary.short}
           </Button>
-          <Button variant="ghost" aria-expanded={history} onClick={() => setHistory(!history)}>
+          <Button
+            variant="ghost"
+            aria-expanded={history}
+            disabled={offline}
+            onClick={() => setHistory(!history)}
+          >
             {t.history.title}
           </Button>
-          <Button variant="ghost" onClick={() => void remove()}>
+          <Button variant="ghost" disabled={offline} onClick={() => void remove()}>
             {t.notes.delete}
           </Button>
         </div>

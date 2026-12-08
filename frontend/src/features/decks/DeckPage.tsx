@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { inputClass, TitleEditor } from '../../components/TitleEditor';
 import { t } from '../../lib/strings';
+import { useOffline } from '../../lib/offline/sync';
 import type { Card } from './api';
 import { FavoriteButton } from '../tags/FavoriteButton';
 import { TagEditor } from '../tags/TagEditor';
@@ -207,6 +208,7 @@ export function DeckPage() {
   const m = useDeckMutations(id);
   const favorite = useItemFavorite(id);
   const { confirm, dialog } = useConfirm();
+  const offline = useOffline();
 
   if (deck.isPending) return <p className="text-gray">{t.loading}</p>;
   if (deck.isError || deck.data.type !== 'flashcard_deck') {
@@ -228,73 +230,76 @@ export function DeckPage() {
       <Link to={`/topics/${d.nodeId}`} className="min-h-11 py-2 text-gray hover:text-yellow">
         ← {t.notes.back}
       </Link>
-      <div className="flex items-start gap-1">
-        <div className="min-w-0 flex-1">
-          <TitleEditor
+      {/* Sem conexão: tudo abaixo fica desativado (só leitura). */}
+      <fieldset disabled={offline} className="flex min-w-0 flex-col gap-5">
+        <div className="flex items-start gap-1">
+          <div className="min-w-0 flex-1">
+            <TitleEditor
+              title={d.title}
+              renameLabel={t.decks.rename}
+              inputLabel={t.decks.deckTitle}
+              onSave={(title) => m.update.mutate({ title })}
+            />
+          </div>
+          <FavoriteButton
+            favorite={d.favorite}
             title={d.title}
-            renameLabel={t.decks.rename}
-            inputLabel={t.decks.deckTitle}
-            onSave={(title) => m.update.mutate({ title })}
+            onChange={(v) => favorite.mutateAsync(v)}
           />
         </div>
-        <FavoriteButton
-          favorite={d.favorite}
-          title={d.title}
-          onChange={(v) => favorite.mutateAsync(v)}
-        />
-      </div>
-      <TagEditor key={d.id} itemId={d.id} tags={d.tags} />
+        <TagEditor key={d.id} itemId={d.id} tags={d.tags} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-gray/30 py-3">
-        <p className="text-gray">
-          {t.decks.cardsCount(cards.data?.length ?? 0)}
-          {pending === 0 && cards.data && cards.data.length > 0 && ` · ${t.decks.nothingToday}`}
-        </p>
-        {pending > 0 ? (
-          <Link
-            to={`/review?deckId=${id}`}
-            className="flex min-h-11 items-center rounded-panel bg-red px-4 font-sub font-semibold text-white hover:bg-terracotta"
-          >
-            {t.decks.reviewCount(pending)}
-          </Link>
-        ) : (
-          <Button disabled>{t.decks.review}</Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-gray/30 py-3">
+          <p className="text-gray">
+            {t.decks.cardsCount(cards.data?.length ?? 0)}
+            {pending === 0 && cards.data && cards.data.length > 0 && ` · ${t.decks.nothingToday}`}
+          </p>
+          {pending > 0 ? (
+            <Link
+              to={`/review?deckId=${id}`}
+              className="flex min-h-11 items-center rounded-panel bg-red px-4 font-sub font-semibold text-white hover:bg-terracotta"
+            >
+              {t.decks.reviewCount(pending)}
+            </Link>
+          ) : (
+            <Button disabled>{t.decks.review}</Button>
+          )}
+        </div>
+
+        <CardForm
+          submitLabel={t.decks.addCard}
+          busy={m.addCard.isPending}
+          onSubmit={(v) => m.addCard.mutateAsync(v)}
+        />
+
+        {cards.isPending && <p className="text-gray">{t.loading}</p>}
+        {(cards.isError || m.addCard.isError || m.editCard.isError || m.removeCard.isError) && (
+          <p role="alert" className="text-yellow">
+            {t.notes.actionError}
+          </p>
         )}
-      </div>
+        {cards.data && cards.data.length === 0 && (
+          <p className="font-text text-gray">{t.decks.noCards}</p>
+        )}
+        {cards.data && cards.data.length > 0 && (
+          <ul className="border-y border-gray/30">
+            {cards.data.map((c) => (
+              <CardRow key={c.id} card={c} m={m} />
+            ))}
+          </ul>
+        )}
 
-      <CardForm
-        submitLabel={t.decks.addCard}
-        busy={m.addCard.isPending}
-        onSubmit={(v) => m.addCard.mutateAsync(v)}
-      />
-
-      {cards.isPending && <p className="text-gray">{t.loading}</p>}
-      {(cards.isError || m.addCard.isError || m.editCard.isError || m.removeCard.isError) && (
-        <p role="alert" className="text-yellow">
-          {t.notes.actionError}
-        </p>
-      )}
-      {cards.data && cards.data.length === 0 && (
-        <p className="font-text text-gray">{t.decks.noCards}</p>
-      )}
-      {cards.data && cards.data.length > 0 && (
-        <ul className="border-y border-gray/30">
-          {cards.data.map((c) => (
-            <CardRow key={c.id} card={c} m={m} />
-          ))}
-        </ul>
-      )}
-
-      <div className="flex flex-wrap items-end justify-between gap-4 border-t border-gray/30 pt-4">
-        <NewPerDay
-          key={d.settings.newPerDay}
-          value={d.settings.newPerDay}
-          onSave={(newPerDay) => m.update.mutate({ settings: { newPerDay } })}
-        />
-        <Button variant="ghost" onClick={() => void remove()} disabled={m.remove.isPending}>
-          {t.decks.delete}
-        </Button>
-      </div>
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-gray/30 pt-4">
+          <NewPerDay
+            key={d.settings.newPerDay}
+            value={d.settings.newPerDay}
+            onSave={(newPerDay) => m.update.mutate({ settings: { newPerDay } })}
+          />
+          <Button variant="ghost" onClick={() => void remove()} disabled={m.remove.isPending}>
+            {t.decks.delete}
+          </Button>
+        </div>
+      </fieldset>
       <Backlinks itemId={d.id} deck />
     </section>
   );

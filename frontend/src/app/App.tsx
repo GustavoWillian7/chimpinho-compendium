@@ -8,7 +8,7 @@ import { DeckPage } from '../features/decks/DeckPage';
 import { LinkPage } from '../features/links/LinkPage';
 import { ReviewPage } from '../features/decks/ReviewPage';
 import { expireSession } from '../features/auth/useSession';
-import { setUnauthorizedHandler } from '../lib/api';
+import { isOfflineError, setUnauthorizedHandler } from '../lib/api';
 import { lazyPage } from '../lib/lazy-page';
 import { AchievementsPage } from '../features/profile/AchievementsPage';
 import { CompletionPage } from '../features/profile/CompletionPage';
@@ -23,7 +23,16 @@ import { TrashPage } from '../features/trash/TrashPage';
 import { Shell } from './Shell';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false } },
+  defaultOptions: {
+    // networkMode 'always': sem internet a consulta roda mesmo assim e a leitura cai na cópia
+    // offline (no padrão, o React Query pausaria tudo enquanto o navegador está offline).
+    queries: {
+      refetchOnWindowFocus: false,
+      networkMode: 'always',
+      retry: (count, error) => !isOfflineError(error) && count < 3,
+    },
+    mutations: { networkMode: 'always' },
+  },
 });
 
 setUnauthorizedHandler(() => expireSession(queryClient));

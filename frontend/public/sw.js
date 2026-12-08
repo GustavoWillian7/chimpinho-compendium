@@ -1,8 +1,30 @@
-// Service worker mínimo: só guarda o "casco" do app (HTML e assets estáticos).
-// Nunca toca em /api: dados autenticados não ficam em cache.
-const CACHE = 'compendium-shell-v1';
+// Service worker: guarda o "casco" do app (HTML e assets estáticos) para abrir sem internet.
+// Nunca toca em /api: os dados para leitura offline ficam no IndexedDB, controlados pelo app.
+const CACHE = 'compendium-shell-v2';
 
-self.addEventListener('install', () => self.skipWaiting());
+/** Guarda todos os arquivos do build atual e descarta os de builds antigos. */
+async function precache() {
+  const res = await fetch('/asset-list.json', { cache: 'no-store' });
+  if (!res.ok) return;
+  const files = await res.json();
+  const cache = await caches.open(CACHE);
+  const keep = new Set(files.map((f) => new URL(f, self.location.origin).href));
+  for (const req of await cache.keys()) {
+    const path = new URL(req.url).pathname;
+    if (path.startsWith('/assets/') && !keep.has(req.url)) await cache.delete(req);
+  }
+  // O casco sempre de novo (aponta para os assets do build atual).
+  await cache.add('/index.html').catch(() => {});
+  for (const file of files) {
+    if (await cache.match(file)) continue;
+    // Um arquivo que falhe não impede os outros.
+    await cache.add(file).catch(() => {});
+  }
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache().catch(() => {}).then(() => self.skipWaiting()));
+});
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -11,6 +33,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
+});
+
+// O app pede de novo depois de atualizar a cópia offline (cobre um deploy novo).
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'precache') event.waitUntil(precache().catch(() => {}));
 });
 
 self.addEventListener('fetch', (event) => {

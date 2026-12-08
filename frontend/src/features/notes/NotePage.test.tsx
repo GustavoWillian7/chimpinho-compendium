@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearSnapshot, saveSnapshot } from '../../lib/offline/store';
 import type { Note } from './api';
 import { NotePage } from './NotePage';
 
@@ -92,6 +93,38 @@ describe('NotePage: links [[...]]', () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Mencionada em' })).toBeInTheDocument();
     expect(await screen.findByText(/Nenhuma nota cita esta nota ainda/)).toBeInTheDocument();
+  });
+});
+
+describe('NotePage sem conexão', () => {
+  afterEach(() => clearSnapshot());
+
+  it('abre a nota da cópia offline, só para leitura', async () => {
+    await saveSnapshot({
+      version: 1,
+      userId: 'u1',
+      generatedAt: new Date().toISOString(),
+      responses: {
+        '/api/v1/items/n1': note,
+        '/api/v1/items/n1/backlinks': [],
+        '/api/v1/tags': [],
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+    );
+    renderPage();
+    expect(await screen.findByText('Dó maior')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Escalas')).toHaveAttribute('readonly');
+    await waitFor(() => expect(screen.queryByRole('toolbar')).not.toBeInTheDocument());
+    expect(screen.getByRole('textbox', { name: 'Conteúdo da nota' })).toHaveAttribute(
+      'contenteditable',
+      'false',
+    );
+    expect(screen.getByRole('button', { name: 'Apagar nota' })).toBeDisabled();
   });
 });
 

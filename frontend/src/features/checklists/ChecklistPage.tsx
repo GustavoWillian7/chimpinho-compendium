@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { inputClass, TitleEditor } from '../../components/TitleEditor';
 import { t } from '../../lib/strings';
+import { useOffline } from '../../lib/offline/sync';
 import { FavoriteButton } from '../tags/FavoriteButton';
 import { TagEditor } from '../tags/TagEditor';
 import { useItemFavorite } from '../tags/useTags';
@@ -180,6 +181,7 @@ function ChecklistEditor({ checklist }: { checklist: Checklist }) {
   const [entries, setEntries] = useState(checklist.content.entries);
   const { save, failed } = useEntriesSaver(checklist.id);
   const { confirm, dialog } = useConfirm();
+  const offline = useOffline();
 
   const rename = useMutation({
     mutationFn: (title: string) => updateChecklist(checklist.id, { title }),
@@ -212,91 +214,94 @@ function ChecklistEditor({ checklist }: { checklist: Checklist }) {
       >
         ← {t.notes.back}
       </Link>
-      <div className="flex items-start gap-1">
-        <div className="min-w-0 flex-1">
-          <TitleEditor
+      {/* Sem conexão: tudo abaixo fica desativado (só leitura). */}
+      <fieldset disabled={offline} className="flex min-w-0 flex-col gap-5">
+        <div className="flex items-start gap-1">
+          <div className="min-w-0 flex-1">
+            <TitleEditor
+              title={checklist.title}
+              renameLabel={t.checklists.rename}
+              inputLabel={t.checklists.checklistTitle}
+              onSave={(title) => rename.mutate(title)}
+            />
+          </div>
+          <FavoriteButton
+            favorite={checklist.favorite}
             title={checklist.title}
-            renameLabel={t.checklists.rename}
-            inputLabel={t.checklists.checklistTitle}
-            onSave={(title) => rename.mutate(title)}
+            onChange={(v) => favorite.mutateAsync(v)}
           />
         </div>
-        <FavoriteButton
-          favorite={checklist.favorite}
-          title={checklist.title}
-          onChange={(v) => favorite.mutateAsync(v)}
-        />
-      </div>
-      <TagEditor key={checklist.id} itemId={checklist.id} tags={checklist.tags} />
+        <TagEditor key={checklist.id} itemId={checklist.id} tags={checklist.tags} />
 
-      <div className="flex flex-col gap-2 border-y border-gray/30 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-gray">
-            {t.checklists.progress(done, total)}
-            {complete && (
-              <span role="status" className="ml-2 font-semibold text-yellow">
-                {t.checklists.complete}
-              </span>
-            )}
+        <div className="flex flex-col gap-2 border-y border-gray/30 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-gray">
+              {t.checklists.progress(done, total)}
+              {complete && (
+                <span role="status" className="ml-2 font-semibold text-yellow">
+                  {t.checklists.complete}
+                </span>
+              )}
+            </p>
+            <Button
+              variant="ghost"
+              disabled={done === 0}
+              onClick={async () => {
+                if (await confirm(t.checklists.confirmReset)) {
+                  commit(entries.map((e) => ({ ...e, done: false })));
+                }
+              }}
+            >
+              {t.checklists.reset}
+            </Button>
+          </div>
+          <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-gray/30">
+            <div
+              className="h-full bg-red transition-[width]"
+              style={{ width: `${total === 0 ? 0 : (done / total) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        {failed && (
+          <p role="alert" className="text-yellow">
+            {t.checklists.saveError}
           </p>
+        )}
+
+        {entries.length === 0 ? (
+          <p className="font-text text-gray">{t.checklists.empty}</p>
+        ) : (
+          <ul className="border-y border-gray/30">
+            {entries.map((entry) => (
+              <EntryRow
+                key={entry.id}
+                entry={entry}
+                onChange={(changed) =>
+                  commit(entries.map((e) => (e.id === changed.id ? changed : e)))
+                }
+                onDelete={() => commit(entries.filter((e) => e.id !== entry.id))}
+              />
+            ))}
+          </ul>
+        )}
+
+        <AddEntryForm
+          onAdd={(text) => commit([...entries, { id: newEntryId(), text, done: false }])}
+        />
+
+        <div className="flex justify-end border-t border-gray/30 pt-4">
           <Button
             variant="ghost"
-            disabled={done === 0}
+            disabled={remove.isPending}
             onClick={async () => {
-              if (await confirm(t.checklists.confirmReset)) {
-                commit(entries.map((e) => ({ ...e, done: false })));
-              }
+              if (await confirm(t.checklists.confirmDelete(checklist.title))) remove.mutate();
             }}
           >
-            {t.checklists.reset}
+            {t.checklists.delete}
           </Button>
         </div>
-        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-gray/30">
-          <div
-            className="h-full bg-red transition-[width]"
-            style={{ width: `${total === 0 ? 0 : (done / total) * 100}%` }}
-          />
-        </div>
-      </div>
-
-      {failed && (
-        <p role="alert" className="text-yellow">
-          {t.checklists.saveError}
-        </p>
-      )}
-
-      {entries.length === 0 ? (
-        <p className="font-text text-gray">{t.checklists.empty}</p>
-      ) : (
-        <ul className="border-y border-gray/30">
-          {entries.map((entry) => (
-            <EntryRow
-              key={entry.id}
-              entry={entry}
-              onChange={(changed) =>
-                commit(entries.map((e) => (e.id === changed.id ? changed : e)))
-              }
-              onDelete={() => commit(entries.filter((e) => e.id !== entry.id))}
-            />
-          ))}
-        </ul>
-      )}
-
-      <AddEntryForm
-        onAdd={(text) => commit([...entries, { id: newEntryId(), text, done: false }])}
-      />
-
-      <div className="flex justify-end border-t border-gray/30 pt-4">
-        <Button
-          variant="ghost"
-          disabled={remove.isPending}
-          onClick={async () => {
-            if (await confirm(t.checklists.confirmDelete(checklist.title))) remove.mutate();
-          }}
-        >
-          {t.checklists.delete}
-        </Button>
-      </div>
+      </fieldset>
     </section>
   );
 }

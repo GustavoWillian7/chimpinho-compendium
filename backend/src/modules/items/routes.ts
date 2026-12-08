@@ -6,6 +6,7 @@ import { ItemError, ItemService } from './service.js';
 import {
   createItemSchema,
   itemParamsSchema,
+  linkTargetsQuerySchema,
   versionParamsSchema,
   moveItemSchema,
   nodeItemsParamsSchema,
@@ -55,6 +56,16 @@ export async function itemsRoutes(
   app.post('/api/v1/items/:id/versions/:versionId/restore', async (request) => {
     const { id, versionId } = parse(versionParamsSchema, request.params);
     return service.restoreVersion(makeHeaders(request), id, versionId);
+  });
+
+  app.get('/api/v1/items/:id/backlinks', async (request) => {
+    const { id } = parse(itemParamsSchema, request.params);
+    return service.backlinks(makeHeaders(request), id);
+  });
+
+  app.get('/api/v1/link-targets', async (request) => {
+    const query = parse(linkTargetsQuerySchema, request.query);
+    return service.linkTargets(makeHeaders(request), query);
   });
 
   app.get('/api/v1/nodes/:nodeId/items', async (request) => {

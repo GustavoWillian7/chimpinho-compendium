@@ -12,6 +12,11 @@ const escapeText = (s: string) => s.replace(/[\\`*_[\]<>]/g, '\\$&');
 
 function inline(node: PmNode): string {
   if (node.type === 'hardBreak') return '\\\n';
+  // Link [[...]] no formato de wiki (Obsidian e afins).
+  if (node.type === 'itemLink') {
+    const label = typeof node.attrs?.label === 'string' ? node.attrs.label : '';
+    return `[[${label.replace(/[[\]|\s]+/g, ' ').trim()}]]`;
+  }
   if (typeof node.text !== 'string') return (node.content ?? []).map(inline).join('');
   const marks = node.marks ?? [];
   const has = (type: string) => marks.some((m) => m.type === type);

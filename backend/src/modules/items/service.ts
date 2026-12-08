@@ -7,6 +7,7 @@ import { extractItemText } from './extract-text.js';
 import { createItemRepository, type ItemRow, type ItemSummaryRow } from './repository.js';
 import { createVersionRepository, VERSION_INTERVAL_MS } from './versions.js';
 import { createTagRepository, type TagRef } from '../tags/repository.js';
+import { createLinkRepository, extractLinkIds } from './links.js';
 import type { ChecklistContent, ItemContent, ItemSettings } from '../../db/schema/index.js';
 import { CONTENT_KIND, DEFAULT_NEW_PER_DAY, type ItemType } from './schemas.js';
 
@@ -41,6 +42,7 @@ export class ItemService {
   private nodes: ReturnType<typeof createNodeRepository>;
   private tags: ReturnType<typeof createTagRepository>;
   private versions: ReturnType<typeof createVersionRepository>;
+  private links: ReturnType<typeof createLinkRepository>;
 
   constructor(
     db: Database,
@@ -51,6 +53,7 @@ export class ItemService {
     this.nodes = createNodeRepository(db);
     this.tags = createTagRepository(db);
     this.versions = createVersionRepository(db);
+    this.links = createLinkRepository(db);
   }
 
   private async requireSession(headers: Headers) {
@@ -114,7 +117,25 @@ export class ItemService {
     const user = await this.requireSession(headers);
     const row = await this.repo.findById(id, user.id);
     if (!row) throw new ItemError('not_found', 404);
-    return this.withTags(user.id, row);
+    const result = await this.withTags(user.id, row);
+    if (row.content.type !== 'doc') return result;
+    // Situação dos itens citados com [[...]], para o link aparecer riscado se o destino foi apagado.
+    const links = await this.links.targetStates(user.id, extractLinkIds(row.content));
+    return { ...result, links };
+  }
+
+  /** Itens que citam este com [[...]]. */
+  async backlinks(headers: Headers, id: string) {
+    const user = await this.requireSession(headers);
+    const row = await this.repo.findById(id, user.id);
+    if (!row) throw new ItemError('not_found', 404);
+    return this.links.backlinks(user.id, id);
+  }
+
+  /** Destinos possíveis para um link [[...]]: notas e decks, filtrados pelo título. */
+  async linkTargets(headers: Headers, input: { q?: string; exclude?: string; limit: number }) {
+    const user = await this.requireSession(headers);
+    return this.links.searchTargets(user.id, input.q, input.exclude, input.limit);
   }
 
   async update(

@@ -21,8 +21,10 @@ export function extractText(doc: unknown): string {
 
   const walk = (n: unknown) => {
     if (!n || typeof n !== 'object') return;
-    const node = n as { type?: unknown; text?: unknown; content?: unknown };
+    const node = n as { type?: unknown; text?: unknown; content?: unknown; attrs?: { label?: unknown } };
     if (typeof node.text === 'string') parts.push(node.text);
+    // Link [[...]]: o nome do destino entra na busca.
+    if (node.type === 'itemLink' && typeof node.attrs?.label === 'string') parts.push(node.attrs.label);
     if (Array.isArray(node.content)) node.content.forEach(walk);
     if (typeof node.type === 'string' && BLOCK_TYPES.has(node.type)) parts.push('\n');
   };

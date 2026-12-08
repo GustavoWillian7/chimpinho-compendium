@@ -100,6 +100,21 @@ export const moveItemSchema = z.object({
   afterId: z.string().uuid().nullable().optional(),
 });
 
+export const linkTargetsQuerySchema = z
+  .object({
+    q: z
+      .string()
+      .trim()
+      .max(200)
+      .refine((v) => !CONTROL_CHARS.test(v), { message: 'invalid_characters' })
+      .optional()
+      .transform((v) => (v ? v : undefined)),
+    // O próprio item não aparece como destino.
+    exclude: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(20).default(8),
+  })
+  .strict();
+
 export const itemParamsSchema = z.object({ id: z.string().uuid() });
 export const nodeItemsParamsSchema = z.object({ nodeId: z.string().uuid() });
 export const versionParamsSchema = z.object({ id: z.string().uuid(), versionId: z.string().uuid() });

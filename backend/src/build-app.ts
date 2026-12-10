@@ -29,6 +29,8 @@ import { offlineRoutes } from './modules/offline/routes.js';
 import { OfflineError } from './modules/offline/service.js';
 import { statsRoutes } from './modules/stats/routes.js';
 import { StatsError } from './modules/stats/service.js';
+import { cardImportRoutes } from './modules/card-import/routes.js';
+import { CardImportError } from './modules/card-import/service.js';
 
 export async function buildApp(
   env: Env,
@@ -56,7 +58,8 @@ export async function buildApp(
       error instanceof TransferError ||
       error instanceof ProgressError ||
       error instanceof OfflineError ||
-      error instanceof StatsError
+      error instanceof StatsError ||
+      error instanceof CardImportError
     ) {
       return reply.status(error.status).send({ error: error.code });
     }
@@ -85,6 +88,7 @@ export async function buildApp(
   const storage = deps.storage ?? createS3Storage(env);
   await app.register(attachmentsRoutes, { db, auth, storage });
   await app.register(transferRoutes, { db, auth });
+  await app.register(cardImportRoutes, { db, auth });
   await app.register(offlineRoutes, { db, auth, clock: deps.clock });
   await app.register(statsRoutes, { db, auth, clock: deps.clock });
   await app.register(trashRoutes, { db, auth, storage, clock: deps.clock });

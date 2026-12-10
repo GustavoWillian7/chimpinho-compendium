@@ -8,6 +8,7 @@ import { t } from '../../lib/strings';
 import { useOffline } from '../../lib/offline/sync';
 import type { Card } from './api';
 import { FavoriteButton } from '../tags/FavoriteButton';
+import { DeckImport } from '../card-import/DeckImport';
 import { TagEditor } from '../tags/TagEditor';
 import { Backlinks } from '../item-links/Backlinks';
 import { useItemFavorite } from '../tags/useTags';
@@ -288,6 +289,8 @@ export function DeckPage() {
             ))}
           </ul>
         )}
+
+        <DeckImport deckId={d.id} />
 
         <div className="flex flex-wrap items-end justify-between gap-4 border-t border-gray/30 pt-4">
           <NewPerDay

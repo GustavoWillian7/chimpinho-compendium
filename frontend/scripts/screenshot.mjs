@@ -1,8 +1,10 @@
-/* global process, URL, document, console */
+/* global process, URL, document, console, Buffer */
 // Capturas das telas num ambiente descartável (portas 3999 e 5999).
 // Uso: npm run screenshot [-- <tela> ...]   Saída: screenshots/atual/<tela>-<viewport>.png
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -119,6 +121,39 @@ try {
   }
   await shoot('estatisticas', '/stats', undefined, true);
   await shoot('estatisticas-ano', '/stats?days=365', undefined, true);
+
+  // Importação de cartões: uma pasta de exemplo, com um PDF que fica de fora.
+  const pasta = join(tmpdir(), `compendium-import-${process.pid}`, 'Concurso');
+  const arquivos = {
+    'DevOps/devops-01.txt': 'P: O que é CI?\n\nR: Integração contínua.\n\nP: O que é CD?\n\nR; Entrega contínua.\n',
+    'DevOps/devops-02.txt': 'P: Para que serve o staging?\n\nR: Homologar antes da produção.\n\nR: resposta solta\n',
+    'LGPD/lgpd-01.txt': 'P: Número da LGPD?\n\nR: Lei 13.709/2018.\n',
+    'LGPD/apostila.pdf': '%PDF-1.7',
+  };
+  for (const [rel, text] of Object.entries(arquivos)) {
+    mkdirSync(dirname(join(pasta, rel)), { recursive: true });
+    writeFileSync(join(pasta, rel), text);
+  }
+  const preview = () => page.getByText(/Importar \d+ cart/).waitFor();
+  await shoot(
+    'importar-cartoes',
+    '/settings',
+    async () => {
+      await page.getByLabel('Escolher pasta').setInputFiles(pasta);
+      await preview();
+    },
+    true,
+  );
+  await shoot('deck-importar', `/decks/${deck.id}`, async () => {
+    await page.getByLabel('Importar cartões de arquivo').setInputFiles({
+      name: 'anki.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('#separator:tab\n#html:true\nあ\ta\nか\tka<br>(linha k)\n'),
+    });
+    await preview();
+    await page.getByText(/Importar \d+ cart/).scrollIntoViewIfNeeded();
+  });
+  rmSync(dirname(pasta), { recursive: true, force: true });
   console.log(`Capturas em ${out}`);
 } finally {
   await browser?.close();

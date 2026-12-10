@@ -476,6 +476,38 @@ export const t = {
       `Importados: ${topics} tópicos, ${items} itens e ${cards} cartas.` +
       (inTrash ? ` ${inTrash} estão na lixeira: restaure por lá.` : ''),
   },
+  cardImport: {
+    title: 'Importar cartões',
+    hint: 'Arquivos .txt com “P:” e “R:”, ou a exportação do Anki em “Notas em texto simples”. Numa pasta, cada subpasta vira um tópico com um deck juntando os arquivos dela. Arquivos soltos viram um deck cada. Cartões que já existem no deck são pulados.',
+    parent: 'Colocar dentro de',
+    root: '(raiz)',
+    pickFolder: 'Escolher pasta',
+    pickFiles: 'Escolher arquivos',
+    deckHint: 'Acrescenta a este deck os cartões de arquivos .txt (“P:”/“R:” ou exportação do Anki). Os repetidos são pulados.',
+    deckPick: 'Importar cartões de arquivo',
+    reading: 'Lendo os arquivos…',
+    preview: 'Prévia',
+    newDeck: 'deck novo',
+    cards: (n: number) => (n === 1 ? '1 cartão' : `${n} cartões`),
+    groupLine: (added: number, skipped: number) =>
+      `${added === 1 ? '1 novo' : `${added} novos`}` + (skipped ? `, ${skipped} já existiam` : ''),
+    newTopics: (n: number) => (n === 1 ? '1 tópico novo' : `${n} tópicos novos`),
+    ignored: (n: number) =>
+      n === 1 ? '1 arquivo ignorado (só .txt, .tsv e .csv):' : `${n} arquivos ignorados (só .txt, .tsv e .csv):`,
+    unreadable: (n: number) =>
+      n === 1 ? '1 arquivo sem cartões reconhecidos:' : `${n} arquivos sem cartões reconhecidos:`,
+    problems: (n: number) =>
+      n === 1 ? '1 trecho não virou cartão:' : `${n} trechos não viraram cartão:`,
+    line: (path: string, line: number) => (line ? `${path}, linha ${line}` : path),
+    nothing: 'Nenhum cartão encontrado nesses arquivos.',
+    nothingNew: 'Todos esses cartões já existem.',
+    confirm: (n: number) => (n === 1 ? 'Importar 1 cartão' : `Importar ${n} cartões`),
+    cancel: 'Cancelar',
+    done: (added: number, skipped: number) =>
+      `Importados: ${added === 1 ? '1 cartão' : `${added} cartões`}.` +
+      (skipped ? ` ${skipped} já existiam e foram pulados.` : ''),
+    tooBig: 'Arquivos grandes demais para enviar de uma vez. Importe em partes.',
+  },
   today: {
     title: 'Cartas para hoje',
     decks: (n: number) => (n === 1 ? 'em 1 deck' : `em ${n} decks`),

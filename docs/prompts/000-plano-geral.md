@@ -52,6 +52,8 @@
 - [x] 2FA na interface e redefinição de senha — ver `022-fase3-seguranca.md`
 - [x] Roda de criação rápida — ver `023-fase3-roda.md`
 
+**2026-12-10:** importação de cartões de arquivos de texto (`042-importar-cartoes.md`): `P:`/`R:` e exportação do Anki em texto, por pasta (Ajustes) ou dentro de um deck, com prévia e repetidos pulados. Implementada, testada e vista em captura; falta o dono testar com a pasta `TCE-GO` e o deck do Anki. Só commit local; push quando o dono confirmar.
+
 **Onde paramos (2026-12-08):** anexos adiados (o R2 pede cartão; ficam como futuro). Fase 5 iniciada pelo modo diário (`038-fase5-modo-diario.md`): implementado e aprovado pelo dono ("gostei de como ficou") e enviado para a `main` em 2026-12-08. Em seguida, backlinks `[[nota]]` (`039-fase5-backlinks.md`): implementados e testados (sem migração); o dono testou o `[[` no navegador ("deu certo") e o código foi enviado para a `main` em 2026-12-08. Em seguida, leitura offline (`040-fase5-leitura-offline.md`): implementada e testada; enviada para a `main` em 2026-12-08 a pedido do dono, **antes** de ser conferida no navegador. Falta o teste à mão no publicado (desktop offline e celular instalado). Por fim, estatísticas (`041-fase5-estatisticas.md`): implementadas, testadas e vistas em captura; enviadas para a `main` em 2026-12-08 a pedido do dono, antes da conferência dele com dados reais. Com isso, os itens planejados da Fase 5 estão feitos (anexos seguem adiados).
 
 **Fase 4 (2026-12-03):** funcionalidades planejadas da Fase 4 publicadas; sessão pausada pelo dono.

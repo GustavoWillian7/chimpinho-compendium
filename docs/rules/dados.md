@@ -28,3 +28,4 @@
 8. Anexos: binário no R2, só metadados no banco. `storage_key` = `{user_id}/{uuid}`.
 9. Migrações versionadas; nunca editar migração já aplicada.
 10. Exportar/importar JSON e Markdown é requisito do produto (sem lock-in).
+11. Cartões também entram por texto (`P:`/`R:` ou exportação do Anki): o navegador lê os arquivos; o servidor cria ou reaproveita tópicos e decks pelo nome e pula cartão com a mesma frente no deck (ver `042`).
